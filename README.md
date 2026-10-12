@@ -695,17 +695,8 @@ sin él, Compose reutiliza la imagen anterior y el código nuevo no llega al con
 
 **Si el cambio trae una migración nueva** en `docker/postgres/init/`: los scripts de esa
 carpeta solo corren al **crear** la base, así que en una base que ya existe hay que aplicar
-cada archivo nuevo una vez, a mano, **en orden de número**. Antes, un respaldo de la base,
-fuera de la carpeta del repositorio:
-
-```bash
-mkdir -p /opt/respaldos
-docker exec maxpizzapp-bd sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
-  > /opt/respaldos/maxpizzapp-$(date +%F-%H%M).dump
-ls -lh /opt/respaldos
-```
-
-Y después, las migraciones:
+cada archivo nuevo una vez, a mano, **en orden de número**. Antes, un respaldo de las dos
+bases, como dice el paso 8. Y después, las migraciones:
 
 ```bash
 for f in 02_porciones_y_carta 04_solo_enteras_y_extras 05_carta 06_pedido_cliente_y_cancelacion 07_numero_agregados_y_venta_directa 08_pizzas_solo_enteras 09_celular_con_5; do
@@ -741,6 +732,95 @@ del realm también hay que aplicarlo desde la consola de Keycloak.
 
 Los contenedores se reinician con `restart: unless-stopped`: tras un reinicio completo del
 servidor, el sistema vuelve solo.
+
+### 8. Respaldar y restaurar
+
+En el mismo PostgreSQL hay **dos bases**, y se respaldan las dos:
+
+- `maxpizzapp`: la carta, los clientes, los pedidos, sus líneas y el historial de estados;
+- `keycloak`: los usuarios, los roles, las contraseñas cifradas y las llaves que firman los
+  tokens. Sin esta, una restauración devuelve los pedidos, pero nadie puede entrar.
+
+**Respaldar**, en el servidor. `pg_dump` solo lee: el sistema sigue atendiendo mientras corre.
+
+```bash
+mkdir -p /opt/respaldos
+F=$(date +%F-%H%M)
+docker exec maxpizzapp-bd sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > /opt/respaldos/maxpizzapp-$F.dump
+docker exec maxpizzapp-bd sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d keycloak' > /opt/respaldos/keycloak-$F.dump
+ls -lh /opt/respaldos
+```
+
+Las comillas simples hacen que `$POSTGRES_USER` y `$POSTGRES_DB` se lean **dentro** del
+contenedor: la contraseña no aparece en el comando. `-Fc` es el formato propio de PostgreSQL,
+comprimido, que se restaura con `pg_restore`. La hora del nombre es la del servidor (UTC).
+
+Después, una copia **fuera del servidor**: un respaldo que vive solo ahí se pierde con él. Desde
+la computadora del responsable, a una carpeta fuera del repositorio (en Git Bash, las rutas de
+Windows se escriben `/c/Users/...`):
+
+```bash
+scp "root@IP-DEL-SERVIDOR:/opt/respaldos/*-AAAA-MM-DD-*.dump" CARPETA-LOCAL/
+```
+
+El de Keycloak contiene las llaves del sistema y las contraseñas cifradas: no se comparte ni
+se sube a ningún lado.
+
+**Restaurar, en un entorno aislado.** Así se comprueba que un respaldo sirve, sin tocar
+producción: un PostgreSQL 17 desechable, la misma versión mayor que el servidor, sin puertos
+abiertos. Con los dos `.dump` en la carpeta actual:
+
+```bash
+docker network create ensayo-restauracion
+docker run -d --name ensayo-bd --network ensayo-restauracion -e POSTGRES_USER=ensayo -e POSTGRES_PASSWORD="$(openssl rand -hex 16)" -e POSTGRES_DB=maxpizzapp postgres:17-alpine
+docker exec ensayo-bd sh -c 'until pg_isready -h 127.0.0.1 -U ensayo -q; do sleep 1; done'
+docker cp maxpizzapp-AAAA-MM-DD-HHMM.dump ensayo-bd:/tmp/negocio.dump
+docker cp keycloak-AAAA-MM-DD-HHMM.dump ensayo-bd:/tmp/keycloak.dump
+docker exec ensayo-bd createdb -U ensayo keycloak
+docker exec ensayo-bd pg_restore -U ensayo -d maxpizzapp --no-owner --no-privileges --exit-on-error /tmp/negocio.dump
+docker exec ensayo-bd pg_restore -U ensayo -d keycloak --no-owner --no-privileges --exit-on-error /tmp/keycloak.dump
+```
+
+`--no-owner` y `--no-privileges` hacen que todo quede a nombre del usuario que restaura, y no
+del de producción, que acá no existe. `--exit-on-error` corta en el primer error, en lugar
+de dejar una base a medias que parezca buena. En Git Bash, antes de `docker cp`, un
+`export MSYS_NO_PATHCONV=1`: si no, Git Bash cambia las rutas `/tmp/...`, y `docker.exe`, que es
+un programa de Windows, no entiende las `/c/...` (ahí van como `C:/...`).
+
+Después se cuentan las filas de las dos bases y se comparan con las de producción, contadas
+al sacar el respaldo:
+
+```bash
+docker exec ensayo-bd psql -U ensayo -d maxpizzapp -c "select (select count(*) from producto) productos, (select count(*) from cliente) clientes, (select count(*) from pedido) pedidos, (select count(*) from detalle_pedido) lineas, (select count(*) from historial_estado) historial"
+docker exec ensayo-bd psql -U ensayo -d keycloak -c "select count(*) usuarios from user_entity"
+```
+
+Y al final se borra todo:
+
+```bash
+docker rm -f ensayo-bd
+docker network rm ensayo-restauracion
+```
+
+**Ensayado el 12 de octubre de 2026** con los respaldos de las 10:49 de ese día (72 KB y
+259 KB):
+
+| Comprobación | Resultado |
+|---|---|
+| `pg_restore` de las dos bases | Código 0: 1,6 s la del negocio y 4,4 s la de Keycloak |
+| Filas, contra producción | Iguales: 25 productos, 29 clientes, 622 pedidos, 1028 líneas, 1781 cambios de estado y 4 usuarios |
+| Integridad | 6 claves foráneas, 21 reglas `CHECK` y 5 claves primarias; ninguna línea ni cambio de estado sin su pedido; la secuencia de pedidos en 622, igual que el último pedido |
+| Keycloak 26.7 sobre la base restaurada | El realm `maxpizzapp` respondió a los 41 s, con `recepcion.demo` (recepcion), `cocina.demo` (cocina) y la cuenta sin rol de las pruebas |
+| Llaves de firma | Las mismas que publica producción: los tokens que firma producción valdrían en el sistema restaurado |
+| La API contra la base restaurada | `GET /api/v1/salud` → `{"estado":"ok","baseDeDatos":"ok"}`; sin token, 401 |
+| Limpieza | Ningún contenedor del ensayo quedó en pie |
+
+Todo el ensayo, de la base vacía a la API respondiendo, tomó 71 segundos.
+
+**Lo que no se ensayó:** restaurar sobre un servidor de producción nuevo. El camino sería
+instalar el sistema con los pasos 1 a 4, detener `backend` y `keycloak`, restaurar las dos
+bases con los mismos `pg_restore` como `$POSTGRES_USER` y volver a levantar todo. Los
+respaldos todavía se sacan a mano: programarlos es trabajo pendiente.
 
 ## Licencia
 
