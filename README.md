@@ -311,7 +311,9 @@ La carta vive en `docker/postgres/init/05_carta.sql` y se cambia sin tocar el es
 - **Las 15 pizzas son las del local**, con sus ingredientes y fotos, tomadas de su catálogo.
   Sus **precios los confirmó la dueña** el 25-sep.
 - **Las seis bebidas son las del local**, con sus precios reales, desde el 7-oct (D-72).
-- **Los extras son ficticios** hasta tener los reales: el catálogo del local no los muestra.
+- **Los cuatro extras son los del local**: choclo Bs 5, jamón Bs 8, peperoni Bs 10 y queso
+  Bs 8, un solo precio para cualquier pizza. Se cargaron como provisionales y **la dueña los
+  confirmó sin cambios** el 2-dic (tarjeta 20). El catálogo del local no los muestra.
 
 El local vende **solo pizzas enteras**, de un sabor o de dos mitades. Una pizza de dos
 mitades cuesta (precio A + precio B) / 2, al centavo. Dos estaciones, Tres estaciones y

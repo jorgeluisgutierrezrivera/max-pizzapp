@@ -52,7 +52,7 @@ siguiente hasta cerrar la actual.
 | 17 | Reportes e historial, con el perfil Administración | Rol de solo consulta para la dueña; cinco reportes (pedidos, productos, cancelaciones, importes de entregados, tiempos entre estados) con filtros, gráficos, totales y PDF; historial consultable | Aprobado — 2-dic (revisión del tribunal) |
 | 18 | El comprobante del pedido (RF-12) | Comprobante interno en pantalla y PDF desde Recepción; «Pedido no encontrado» si no existe. Sujeta al corte de la 17 | Aprobado — 2-dic (revisión del tribunal) |
 | 19 | Respaldos automáticos y restauración completa | Las dos bases respaldadas solas cada día, verificadas, rotadas y copiadas fuera del servidor; restauración del sistema entero con inicio de sesión y pedido creado | Aprobado — 2-dic (revisión del tribunal) |
-| 20 | Los precios reales de los extras | Los extras con los precios del local; espera la lista de la dueña | Aprobado — 2-dic (revisión del tribunal) |
+| 20 | Los precios reales de los extras | Los extras con los precios del local: la dueña confirmó los cuatro cargados, sin cambios, así que no hizo falta migración | **Cerrada** — 2-dic |
 
 > **Orden modificado el 22-sep.** La tarjeta 02 era *Identidad y roles con Keycloak* y el
 > despliegue público estaba al final, en la 09. Se fundieron y se adelantaron: la dirección

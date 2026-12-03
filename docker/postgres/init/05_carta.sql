@@ -11,8 +11,9 @@
 --             soda (Coca-Cola, Fanta o Sprite) y el sabor del jugo NO se registran: la
 --             vendedora los pregunta al entregar, que es en el momento de la venta. La
 --             soda personal es la «mini», de menos de 200 ml.
---   EXTRAS:   FICTICIOS. El catálogo no los muestra; se reemplazan cuando lleguen los
---             reales.
+--   EXTRAS:   los del local, con un solo precio para cualquier pizza. Se cargaron
+--             como provisionales y la dueña CONFIRMÓ los cuatro, sin cambios, el
+--             2-dic-2026 (tarjeta 20). El catálogo del local no los muestra.
 --   IMÁGENES: las pizzas usan las fotos del local, preparadas con
 --             scripts/preparar-fotos.py (.webp); las bebidas, un dibujo genérico por
 --             tipo (scripts/dibujar-carta.py). La base guarda solo el nombre del archivo.
@@ -85,7 +86,7 @@ INSERT INTO producto (nombre, categoria, precio, descripcion, imagen) VALUES
     ('Soda 1 L',             'bebida', 10.00, NULL, 'gaseosa.png'),
     ('Soda 1,5 L',           'bebida', 15.00, NULL, 'gaseosa.png'),
     ('Soda 2 L',             'bebida', 20.00, NULL, 'gaseosa.png'),
-    -- Extras: ficticios, un solo precio para cualquier pizza
+    -- Extras: confirmados por la dueña el 2-dic, un solo precio para cualquier pizza
     ('Extra choclo',   'extra',  5.00, NULL, NULL),
     ('Extra jamón',    'extra',  8.00, NULL, NULL),
     ('Extra peperoni', 'extra', 10.00, NULL, NULL),
