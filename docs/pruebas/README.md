@@ -16,23 +16,25 @@ Su reporte es [`reportes/api.txt`](reportes/api.txt) (y [`reportes/api-junit.xml
 en JUnit). Para volver a escribirlo: `cd backend && npm run test:reporte`.
 
 **La integración continua lo demuestra en cada `push`** (D-59): una máquina de GitHub, que
-parte de un clon limpio igual que la del tribunal, corre ese comando y la suite de la app.
-El resultado de cada corrida está en la pestaña
+parte de un clon limpio igual que la del tribunal, corre ese comando, la suite de la app y la
+de integración, contra un PostgreSQL que levanta para la corrida. El resultado de cada corrida
+está en la pestaña
 [*Actions*](https://github.com/jorgeluisgutierrezrivera/max-pizzapp/actions/workflows/pruebas.yml)
-del repositorio, con el reporte de la API como artefacto.
+del repositorio, con los reportes de la API y de la integración como artefactos.
 
 ## Los niveles de prueba
 
 | Nivel | Qué prueba | Herramienta | Comando | Necesita | Reporte |
 |---|---|---|---|---|---|
 | **API** | Cada ruta, el token y el rol, la validación, el precio, los estados, el canal en vivo y el contrato OpenAPI. La base es simulada y anota cada consulta; los tokens los firma un emisor local | `node:test` (Node 24) | `cd backend && npm test` | Node | [`api.txt`](reportes/api.txt), [`api-junit.xml`](reportes/api-junit.xml) |
+| **Integración** (tarjeta 15) | Lo que la base simulada no puede probar, **ejecutado por PostgreSQL**: el número del día con ventas simultáneas, la venta que falla a mitad, el día de Bolivia, el precio histórico, dos personas sobre el mismo pedido y las restricciones del esquema. La API real, con un pool de 10 conexiones como en producción; cada caso, en su base desechable con las migraciones | `node:test` y `pg`, contra PostgreSQL 17 | `cd backend && npm run test:integracion` | Node y un PostgreSQL de la misma máquina: el `docker run` del [README](../../README.md#pruebas) | [`integracion.txt`](reportes/integracion.txt) |
 | **App** | La venta, los pedidos, la cocina, el acceso en la web y en el APK, la sesión, el canal y sus cortes, los avisos, los anchos de pantalla y el contraste | `flutter_test` | `cd frontend && flutter test` | Flutter 3.44.8 | [`app.txt`](reportes/app.txt) |
 | **Las dos, con sus reportes** | | | `bash scripts/correr-pruebas.sh` | Node y Flutter | `api.txt`, `app.txt` |
 | **Sondas de punta a punta** | Lo mismo que una persona, contra un entorno real, en seis sondas: el acceso por PKCE con las cuentas de prueba, la salud y el token, la carta y los pedidos en la base de verdad con las carreras que decide su bloqueo, la matriz de errores y la disponibilidad de los productos | Python 3, sin paquetes | `python pruebas/correr_sondas.py` | El entorno levantado, o la URL pública y la contraseña de prueba | [`sonda-*.txt`](reportes/) |
 | **Tiempo real** (RNF-01) | Cuánto tarda en llegar cada aviso en vivo, del cambio a la otra pantalla, en 30 repeticiones | `socket.io-client` (Node), desde Python | `python pruebas/tiempo-real/medir_aviso.py` | Igual que las sondas | [`tiempo-real.txt`](reportes/tiempo-real.txt) |
 | **Carga** (RNF-01) | El listado de pedidos con 50 activos y 5 usuarios a la vez: el percentil 95 | k6, en Docker | `python pruebas/carga/medir_carga.py` | Docker, y lo mismo que las sondas | [`carga-k6.txt`](reportes/carga-k6.txt) |
 | **Disponibilidad** (RNF-05) | Que la API responda 200 en `GET /api/v1/salud`, las 24 horas, desde el 23-sep | UptimeRobot, plan gratuito, desde Norteamérica | automático, cada 5 minutos | — | El panel del monitor (capturas del 2 y del 10-oct) y su [página de estado pública](https://stats.uptimerobot.com/AvecPe8ITs) |
-| **Integración continua** | Las dos suites, en un clon limpio, en cada `push`: la API con `npm ci && npm test`; la app con `flutter analyze` y `flutter test` | GitHub Actions ([`pruebas.yml`](../../.github/workflows/pruebas.yml)), Ubuntu 24.04, Node 24.15.0, Flutter 3.44.8 | automático; o *Run workflow* en *Actions* | — | [Las corridas](https://github.com/jorgeluisgutierrezrivera/max-pizzapp/actions/workflows/pruebas.yml), con el artefacto `reporte-api` |
+| **Integración continua** | Las tres suites, en un clon limpio, en cada `push`: la API con `npm ci && npm test`; la app con `flutter analyze` y `flutter test`; la integración, contra un servicio `postgres:17-alpine` | GitHub Actions ([`pruebas.yml`](../../.github/workflows/pruebas.yml)), Ubuntu 24.04, Node 24.15.0, Flutter 3.44.8, PostgreSQL 17 | automático; o *Run workflow* en *Actions* | — | [Las corridas](https://github.com/jorgeluisgutierrezrivera/max-pizzapp/actions/workflows/pruebas.yml), con los artefactos `reporte-api` y `reporte-integracion` |
 
 Las sondas, la medición del tiempo real y la carga crean pedidos de prueba con datos
 ficticios y los cierran al terminar. Contra producción se corren fuera del horario de
@@ -80,7 +82,8 @@ dos teléfonos (8-oct).
 ## La tabla de casos
 
 Camino feliz y error de cada requisito *Must* (RF-01 a RF-07), los casos de seguridad, los
-requisitos no funcionales y RF-13, la disponibilidad de los productos. **Obtenido** es lo que
+requisitos no funcionales, RF-13 (la disponibilidad de los productos) y la integridad de los
+datos en PostgreSQL real. **Obtenido** es lo que
 dio la última corrida; **Evidencia**, dónde verlo: un reporte de esta carpeta, una prueba
 automática por su nombre, un commit o una captura. **Estado:** ✅ aprobado; 🟡 parcial, con
 lo que le falta dicho en la fila.
@@ -143,3 +146,40 @@ bebidas, que tiene en el mostrador.
 | CP-29 | CA-13.1 | Cocina agota una pizza, o todas; recepción, una bebida o todas | La venta deja de ofrecerlo en menos de 2 s, sin recargar, y el servidor rechaza venderlo | La venta lo apaga al instante, y sin pizzas muestra *"No quedan pizzas: las repone cocina"*. Venderlo, 409 `PRODUCTO_NO_DISPONIBLE`. El aviso a recepción, peor caso de 315 ms en 30 repeticiones (mediana 158 ms). En producción, el 7-oct | ✅ | [`sonda-disponibilidad.txt`](reportes/sonda-disponibilidad.txt) (*CA-13.1: una venta nueva con la bebida agotada: 409*, *una venta con un extra agotado: 409*); [`tiempo-real.txt`](reportes/tiempo-real.txt) (*disponibilidad -> recepcion*); app: *cocina agota una pizza: la venta la apaga sin empezar de nuevo, y un aviso lo dice*, *cocina agota todas las pizzas: un solo aviso, la banda y Agregar pizza apagado*; capturas del 7-oct, `apk-16` a `21` y `pc-11` a `24` |
 | CP-30 | CA-13.2 | Se agota un producto que ya está en un pedido | El pedido no cambia; solo se impiden las ventas nuevas | El pedido siguió con sus 2 líneas, Bs 70 y *pendiente* | ✅ | [`sonda-disponibilidad.txt`](reportes/sonda-disponibilidad.txt) (*CA-13.2: el pedido sigue con sus lineas, total y estado*); API: *cocina marca una pizza agotada: 200 con el producto, y avisa quien la marco* (una sola consulta, que no nombra ningún pedido) |
 | CP-31 | D-76 | Un rol intenta agotar o reponer lo del otro: recepción, una pizza o los extras; cocina, una bebida | 403, sin cambiar nada; su panel ni lo muestra | 403 `ROL_SIN_PERMISO` en las dos rutas y en los dos sentidos, con la categoría; nada cambió. El panel de cocina muestra pizzas y extras; el de recepción, solo bebidas | ✅ | [`sonda-errores.txt`](reportes/sonda-errores.txt) (los cuatro *intenta reponer*); [`sonda-disponibilidad.txt`](reportes/sonda-disponibilidad.txt) (*cocina no puede agotarla*, *recepcion no puede agotarlos*); API: *… (D-76): 403 ROL_SIN_PERMISO, no cambia nada y no avisa*; app: *abre lo de cocina por categoría, sin las bebidas…*; capturas `apk-13` a `15` y `pc-13` |
+
+### La integridad de los datos en PostgreSQL real
+
+Lo que el esquema y el código prometen, comprobado con la base ejecutando cada consulta
+(tarjeta 15). Las carreras se disparan por HTTP contra la API real, con peticiones
+simultáneas que compiten por el pool y por los bloqueos (D-83), y repiten la carrera sobre
+diez pedidos a la vez. Las aserciones miran lo que quedó en la base, no qué respuesta llegó
+primero. Cada caso se nombra en [`integracion.txt`](reportes/integracion.txt) por su número.
+
+| ID | Regla | Escenario | Esperado | Obtenido | Estado | Evidencia |
+|---|---|---|---|---|---|---|
+| CP-32 | `pg_advisory_xact_lock` y `max()+1` (`pedidos/crear.js`) | 30 ventas de recepción lanzadas a la vez | Los números 1 a 30, sin repetidos ni huecos, en el orden de llegada (`creado_en`), que es el de la cola de cocina | 30 respuestas 201, los números 1 a 30, en el orden de `creado_en`. Sin el bloqueo, 4 de 30 (ver abajo) | ✅ | *1. treinta ventas a la vez…* |
+| CP-33 | La venta es una transacción: `BEGIN` … `COMMIT` o `ROLLBACK` | Una venta falla al guardar su primera línea, cuando ya guardó el cliente, tomó el número y guardó el pedido (un disparador que existe solo en la base de prueba); después llega otra | La fallida responde error y no deja cliente, pedido, líneas ni historial; la siguiente recibe el número que la fallida no gastó | 500 `ERROR_INTERNO`; de la fallida no quedó nada; la siguiente, el número 2 | ✅ | *2. una venta que falla a mitad…* |
+| CP-34 | `UNIQUE (dia, numero_del_dia)` | Insertar directo en la base un pedido con el número 1 de hoy, ya usado, y otro con el número 1 de ayer | El de hoy, rechazado; el de ayer, aceptado | `23505` `pedido_numero_del_dia_unico`; el de ayer entró | ✅ | *3. un numero del dia repetido…* |
+| CP-35 | `dia`, la fecha de Bolivia (columna generada) | Cuatro pedidos de ayer, el último a las 23:30 de Bolivia, que en UTC ya es hoy; después, dos ventas | Las ventas de hoy reciben el 1 y el 2 | El 1 y el 2; el de las 23:30 cuenta como de ayer | ✅ | *4. el numero del dia empieza en 1…* |
+| CP-36 | Precio histórico: `precio_unitario` y `total`, guardados al vender | Vender una pizza, subir su precio Bs 10 en la carta, leer el pedido y volver a vender | El pedido conserva el precio con que se vendió; una venta armada con la carta vieja se rechaza; la nueva usa el precio nuevo | La línea y el total, con el precio viejo, en la API y en la base; 409 `PRECIO_CAMBIADO`; la nueva, con el precio nuevo | ✅ | *5. el pedido conserva el precio…* |
+| CP-37 | `SELECT … FOR UPDATE` (`pedidos/estados.js`) | Dos *Empezar* de cocina a la vez sobre el mismo pedido, en diez pedidos | Uno gana (200) y el otro recibe 409; el historial tiene un solo paso a *en preparación* | Diez de diez: 200 y 409 `TRANSICION_NO_PERMITIDA`, con un solo paso. Sin el `FOR UPDATE`, 200 y 200 (ver abajo) | ✅ | *6. dos «Empezar» de Cocina a la vez…* |
+| CP-38 | `SELECT … FOR UPDATE` | *Cancelar* de recepción y *Empezar* de cocina a la vez, en diez pedidos | Gana uno: cancelado **o** en preparación, nunca los dos ni ninguno; el historial dice lo mismo | Diez de diez coherentes: 6 cancelados y 4 en preparación. La proporción cambia de una corrida a otra (de 6 a 9 cancelados en las cinco corridas del 2-dic): compiten de verdad | ✅ | *7. «Cancelar» de Recepcion y «Empezar»…* |
+| CP-39 | `SELECT … FOR UPDATE` (`pedidos/agregar.js`) y la versión del pedido (D-37) | *Agregar* una pizza y *Listo* a la vez, en diez pedidos en preparación | O la pizza entra y *Listo* se rechaza porque cocina no la vio, o *Listo* gana y la pizza se rechaza; el total es la suma de las líneas | Diez de diez: en 8 entró la pizza (*Listo*, 409 `PEDIDO_CAMBIADO`) y en 2 ganó *Listo* (la pizza, 409 `AGREGADO_NO_PERMITIDO`); el total cuadró en los diez | ✅ | *8. «Agregar» una pizza y «Listo» a la vez…* |
+| CP-40 | Los `CHECK` del esquema | Insertar directo en la base, sin la API: cantidad 0, precio negativo, dos mitades del mismo sabor, un motivo en un paso que no es cancelación, una cancelación sin motivo o con el motivo en blanco, el número del día 0 y un pedido pendiente sin cliente | Cada una, rechazada por su restricción (`23514`); no queda nada | Las ocho, cada una con el nombre de su restricción; la base quedó como estaba | ✅ | *9. las reglas de dominio las hace cumplir la base…* |
+| CP-41 | La venta directa de bebidas | Dos ventas directas intercaladas con dos pedidos | Nace entregada, sin cliente, sin número y sin *para llevar*, con su paso en el historial; no gasta números | Entregadas, sin cliente ni número; los pedidos recibieron el 1 y el 2 | ✅ | *10. la venta directa de bebidas…* |
+
+**La suite se probó a sí misma** (2-dic, en local). Una prueba de concurrencia que siempre
+pasa podría no estar probando nada. Por eso se quitó a propósito cada mecanismo que dice
+probar, uno a la vez, y se volvió a correr:
+
+- **Sin el `pg_advisory_xact_lock`** de `pedidos/crear.js`, de las 30 ventas simultáneas
+  **solo 4 se guardaron**; las otras 26 respondieron 500, frenadas por
+  `pedido_numero_del_dia_unico`. El caso 1 falló. La restricción evitó los números
+  repetidos, pero 26 clientes se habrían quedado sin pedido: hace falta el bloqueo para que
+  todas las ventas entren y la restricción para que ningún número se repita.
+- **Sin el `FOR UPDATE`** de `pedidos/estados.js`, los dos *Empezar* simultáneos
+  respondieron **200 y 200**: los dos creyeron haber ganado. El caso 6 falló.
+
+Después se restauraron los dos archivos y se comprobó con su huella SHA-256 que quedaron
+idénticos al original: el código de la API no cambió. Para repetirlo, basta con quitar esa
+consulta o esa cláusula y correr `npm run test:integracion`.

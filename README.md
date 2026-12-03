@@ -165,10 +165,29 @@ escribir). Las dos suites con sus reportes: `bash scripts/correr-pruebas.sh`. La
 contra un entorno real, con su reporte cada una: `python pruebas/correr_sondas.py`.
 
 **Integración continua:** en cada `push` a `main`, GitHub Actions clona el repositorio desde
-cero y corre las dos suites ([`.github/workflows/pruebas.yml`](.github/workflows/pruebas.yml)):
-la de la API con ese mismo comando, y la de la app con `flutter analyze` y `flutter test`. La
-insignia del principio muestra el último resultado, y cada corrida guarda el reporte de la
-API (texto y JUnit) como artefacto. También se corre a mano, desde la pestaña *Actions*.
+cero y corre las tres suites ([`.github/workflows/pruebas.yml`](.github/workflows/pruebas.yml)):
+la de la API con ese mismo comando, la de la app con `flutter analyze` y `flutter test`, y la
+de integración contra un PostgreSQL 17 que levanta para la corrida. La insignia del principio
+muestra el último resultado, y cada corrida guarda los reportes de la API (texto y JUnit) y de
+la integración como artefactos. También se corre a mano, desde la pestaña *Actions*.
+
+**La suite de integración** (`backend/test-integracion/`) prueba contra un **PostgreSQL de
+verdad** lo que la suite de la API solo puede simular: treinta ventas a la vez que reciben los
+números 1 a 30, la venta que falla a mitad y no deja nada, el día de Bolivia, el precio
+histórico, dos personas que tocan el mismo pedido a la vez y las restricciones del esquema.
+Monta la API real con un pool de 10 conexiones, como en producción. Cada caso trabaja en su
+propia base desechable, con las migraciones de `docker/postgres/init/` aplicadas, y la borra
+al terminar; solo acepta un PostgreSQL de la misma máquina. Necesita Docker:
+
+```bash
+docker run --rm -d --name maxpizzapp-integracion -e POSTGRES_PASSWORD=integracion -p 5433:5432 postgres:17-alpine
+cd backend && npm run test:integracion
+docker stop maxpizzapp-integracion
+```
+
+Su reporte queda en `docs/pruebas/reportes/integracion.txt` (`npm run test:integracion:reporte`
+lo vuelve a escribir). Si el puerto 5433 está ocupado, se usa otro en el `docker run` y se le
+indica a la suite con `INTEGRACION_PG_PORT`.
 
 Las del backend y la app corren sin el entorno levantado; las de `pruebas/`, contra
 Keycloak y la API reales. Antes de la primera vez: `cd backend && npm ci` y
@@ -176,6 +195,7 @@ Keycloak y la API reales. Antes de la primera vez: `cd backend && npm ci` y
 
 ```bash
 cd backend && npm test            # 332 pruebas: acceso, carta, precio, pedidos, lo agregado, la disponibilidad (cada rol lo suyo, 403 con lo ajeno), canal en vivo (con su latido y el corte al vencer el token), seguridad (cabeceras, límite de peticiones, caracteres de control, cuerpos rechazados) y el contrato OpenAPI, sin base ni Keycloak reales
+cd backend && npm run test:integracion   # 11 pruebas contra PostgreSQL 17 real: el número del día con ventas simultáneas, la venta atómica, el día de Bolivia, el precio histórico, las carreras sobre un mismo pedido y las restricciones del esquema (necesita el docker run de arriba)
 cd frontend && flutter test       # 338 pruebas de la app: la venta, los pedidos, la cocina, el panel Carta y lo agotado, el acceso en la web y en el APK, la sesión, el canal en vivo (cortes, rechazos y el aviso de canal caído), el aviso de sonido apagado, el timbre y la pantalla encendida del APK, el contraste de colores, la venta en tres pasos, los cuatro estados de cada vista y los anchos de 1366 y 768 px sin desplazamiento horizontal
 python pruebas/correr_sondas.py                  # las seis sondas siguientes, cada una con su reporte en docs/pruebas/reportes/
 python pruebas/identidad/probar_acceso_pkce.py   # inicio de sesión real con PKCE
@@ -212,7 +232,7 @@ max-pizzapp/
 ├── docker/       Compose, Postgres (init SQL), Keycloak (realm), Caddy
 ├── pruebas/      Pruebas de extremo a extremo contra Keycloak y la API reales
 ├── scripts/      Instalar en un paso, publicar la app, compilar el APK, endurecer Keycloak, preparar las fotos y dibujar las bebidas
-├── .github/      La integración continua: las dos suites y la instalación desde cero en cada push (GitHub Actions)
+├── .github/      La integración continua: las tres suites y la instalación desde cero en cada push (GitHub Actions)
 ├── instalar.cmd  La instalación local en un paso, en Windows (doble clic)
 └── docs/         Documentación técnica: BRIEF de desarrollo, planes de trabajo, el
                   contrato de la API (docs/api/openapi.yaml) y los documentos

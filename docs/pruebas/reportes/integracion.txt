@@ -1,0 +1,56 @@
+Max Pizzapp - reporte de la suite de integracion (PostgreSQL real)
+Fecha:   2026-12-03T00:32:24.728Z (duro 15.0 s)
+Version: maxpizzapp-backend 0.1.0, Node v24.22.1, Windows_NT 10.0.26300
+Base:    PostgreSQL 17.10, una base desechable por caso, con las migraciones 01 a 09
+Comando: cd backend && npm ci && npm run test:integracion   (este reporte: npm run test:integracion:reporte)
+La API real (crearApp) con un pg.Pool real de 10 conexiones, como en produccion; los tokens,
+de un emisor local. Las carreras van por HTTP, con peticiones simultaneas (D-83).
+El [error] del caso 2 es el registro de la API ante la falla que la prueba provoca: se espera.
+Resultado: TODO EN VERDE
+------------------------------------------------------------------------------
+✔ 6. dos «Empezar» de Cocina a la vez sobre el mismo pedido: uno gana y el otro recibe 409 (2476.9967ms)
+✔ 7. «Cancelar» de Recepcion y «Empezar» de Cocina a la vez: queda uno de los dos, nunca ambos (851.7517ms)
+ℹ de 10 carreras: 6 terminaron canceladas y 4 en preparacion
+✔ 8. «Agregar» una pizza y «Listo» a la vez: o la pizza entra antes, o se rechaza; el total cuadra (1070.3225ms)
+ℹ de 10 carreras: en 8 entro la pizza y en 2 gano «Listo»
+✔ 3. un numero del dia repetido lo rechaza la base; el mismo numero otro dia, no (1419.4595ms)
+✔ 9. las reglas de dominio las hace cumplir la base aunque se salte la API (553.3686ms)
+✔ 0. la API responde contra la base real y la base tiene todas las migraciones (1175.5182ms)
+ℹ PostgreSQL 17.10; migraciones: 01_schema.sql, 02_porciones_y_carta.sql, 04_solo_enteras_y_extras.sql, 05_carta.sql, 06_pedido_cliente_y_cancelacion.sql, 07_numero_agregados_y_venta_directa.sql, 08_pizzas_solo_enteras.sql, 09_celular_con_5.sql
+✔ 1. treinta ventas a la vez reciben los numeros 1 a 30, sin repetidos ni huecos (1107.4696ms)
+[error] POST /api/v1/pedidos error: falla provocada por la prueba de integracion
+    at backend\node_modules\pg\lib\client.js:694:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async guardarLineas (backend\src\pedidos\crear.js:86:34)
+    at async crearPedido (backend\src\pedidos\crear.js:137:5)
+    at async backend\src\rutas\pedidos.js:104:12 {
+  length: 164,
+  severity: 'ERROR',
+  code: 'P0001',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: 'PL/pgSQL function prueba_falla_a_mitad() line 4 at RAISE',
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'pl_exec.c',
+  line: '3897',
+  routine: 'exec_stmt_raise'
+}
+✔ 2. una venta que falla a mitad no deja nada y no gasta su numero (406.7221ms)
+✔ 4. el numero del dia empieza en 1 cada dia de Bolivia, aunque en UTC sea otro (369.782ms)
+✔ 5. el pedido conserva el precio con que se vendio aunque la carta cambie (381.462ms)
+✔ 10. la venta directa de bebidas nace entregada, sin cliente ni numero, y no gasta numeros (433.3612ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14821.295

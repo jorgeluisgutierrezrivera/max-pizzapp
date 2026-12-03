@@ -3,13 +3,18 @@
 #
 # En cada push a main y en cada pull request (y a mano, desde la
 # pestana Actions: "Run workflow"), una maquina de GitHub clona
-# el repositorio desde cero y corre las dos suites:
+# el repositorio desde cero y corre las tres suites:
 #   - la API, con el comando exacto de la entrega:
 #       cd backend && npm ci && npm test
 #     y despues su reporte (texto y JUnit), como artefacto;
-#   - la app, con flutter analyze y flutter test.
-# Ninguna necesita base de datos, Keycloak ni un .env: es la
-# prueba de que el comando funciona en un clon limpio.
+#   - la app, con flutter analyze y flutter test;
+#   - la integracion (tarjeta 15): la API real contra un
+#     PostgreSQL 17 de verdad, el mismo de produccion, que el
+#     runner levanta como servicio y tira al terminar.
+# Las dos primeras no necesitan base de datos, Keycloak ni un
+# .env: es la prueba de que el comando funciona en un clon
+# limpio. La tercera tampoco necesita un .env: su base nace
+# vacia, recibe las migraciones y se borra.
 #
 # Las sondas contra produccion NO corren aqui: necesitan la
 # contrasena de las cuentas de prueba, que no se guarda en
@@ -59,6 +64,50 @@ jobs:
           path: |
             docs/pruebas/reportes/api.txt
             docs/pruebas/reportes/api-junit.xml
+
+  integracion:
+    name: Integracion (PostgreSQL)
+    runs-on: ubuntu-24.04
+    # La suite tarda unos 15 s; la descarga de la imagen, unos segundos mas.
+    timeout-minutes: 10
+    services:
+      # El PostgreSQL de la suite: la misma imagen que docker/docker-compose.prod.yml, en el
+      # puerto 5433 de la maquina, que es el que la suite usa si no se le dice otro. La
+      # contrasena no es un secreto: la base nace vacia y se tira con el runner.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: integracion
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.15.0'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Instalar las dependencias exactas
+        run: npm ci
+      - name: La suite de integracion, contra PostgreSQL
+        run: npm run test:integracion
+      - name: El reporte
+        if: always()
+        run: npm run test:integracion:reporte
+      - name: Guardar el reporte
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reporte-integracion
+          path: docs/pruebas/reportes/integracion.txt
 
   app:
     name: App (flutter test)

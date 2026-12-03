@@ -5,7 +5,8 @@
 
 - **Tarjeta:** 15 — Integridad y concurrencia en PostgreSQL real
 - **Incremento:** revisión del tribunal (diciembre)
-- **Estado:** Aprobado — 2026-12-02
+- **Estado:** En curso — fases A y B hechas en local el 2026-12-02; la C espera la primera
+  corrida del trabajo *Integracion (PostgreSQL)* en GitHub
 - **Entrada al tablero:** 2026-12-02. El tribunal pidió *verificar las restricciones y
   transacciones de PostgreSQL, la numeración diaria, los precios históricos y la concurrencia*
 - **Autor:** Jorge Luis Gutierrez Rivera — UAJMS
@@ -98,8 +99,8 @@ dos ventas **en el mismo instante**.
 
 ## 7. Commits previstos
 
-`15-P` (este plan) · `15-1` (suite y casos) · `15-2` (CI, reporte, tabla de casos, README) ·
-`15-E` (cierre: evidencia en este archivo).
+`15-P` (este plan, `095bd0a`) · `15-1` (suite y casos) · `15-2` (CI, reporte, tabla de casos,
+README) · `15-E` (cierre: evidencia en este archivo).
 
 ## 8. Revisiones
 
@@ -107,3 +108,37 @@ dos ventas **en el mismo instante**.
 |---|---|---|
 | 2026-12-02 | Plan propuesto | — |
 | 2026-12-02 | Revisión del autor, junto con los planes 15 a 20 | Aprobado |
+| 2026-12-02 | Al construirla: un caso 0 (la API contra la base, el criterio de la fase A); el caso 9 con ocho restricciones en vez de cinco (se suman el motivo en blanco, el número del día 0 y el pedido pendiente sin cliente); y la comprobación de que la suite falla si se quita el bloqueo (sección 9) | Dentro del alcance: no cambia el código de la API ni el esquema |
+
+## 9. Evidencia
+
+| Fase | Resultado | Estado |
+|---|---|---|
+| A — soporte | El caso 0 en verde: `GET /salud` responde `ok` contra la base real, con la carta cargada | ✅ 2-dic |
+| B — casos 1 a 10 | 11 de 11 en verde, en **cinco corridas seguidas** y en la del reporte | ✅ 2-dic |
+| C — CI, reporte, tabla, README | Reporte, tabla (CP-32 a CP-41) y README hechos; falta la corrida en GitHub | 🟡 |
+
+**El entorno, 2-dic, en local:** PostgreSQL 17.10 (`postgres:17-alpine`, la imagen de
+producción) en un contenedor efímero en el puerto 5433; Node 24.22.1; Windows 11. Cada caso
+clona una plantilla con las migraciones 01, 02, 04, 05, 06, 07, 08 y 09, y la borra al
+terminar. La suite tarda unos 15 s. La de la API, sin cambios: 332 de 332.
+
+**Fases A y B.** Los once casos, en verde en cinco corridas seguidas: ningún fallo
+intermitente. Las carreras de los casos 7 y 8 se reparten distinto en cada corrida (en el 7,
+de 6 a 9 cancelados de 10), lo que muestra que de verdad compiten; el resultado final, en
+cambio, siempre es coherente. El reporte, [`integracion.txt`](../../pruebas/reportes/integracion.txt).
+
+**La suite falla cuando debe.** Una prueba de concurrencia que siempre pasa podría no estar
+probando nada. Se quitó cada mecanismo, uno a la vez, y se volvió a correr:
+
+- **Sin el `pg_advisory_xact_lock`** de `pedidos/crear.js`, de 30 ventas simultáneas **solo
+  4 se guardaron**; las otras 26 respondieron 500, frenadas por la restricción
+  `pedido_numero_del_dia_unico` (`23505`). La restricción impidió los números repetidos, pero
+  sin el bloqueo 26 clientes se habrían quedado sin pedido.
+- **Sin el `FOR UPDATE`** de `pedidos/estados.js`, dos *Empezar* simultáneos respondieron
+  **200 y 200**.
+
+Los dos archivos se restauraron y su huella SHA-256 se comparó con la original: idénticas.
+
+**Ningún hallazgo:** los diez casos del plan pasaron sin tocar el código de la API ni el
+esquema.
