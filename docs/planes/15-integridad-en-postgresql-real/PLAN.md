@@ -5,8 +5,8 @@
 
 - **Tarjeta:** 15 — Integridad y concurrencia en PostgreSQL real
 - **Incremento:** revisión del tribunal (diciembre)
-- **Estado:** En curso — fases A y B hechas en local el 2026-12-02; la C espera la primera
-  corrida del trabajo *Integracion (PostgreSQL)* en GitHub
+- **Estado:** ✅ **Hecho** — cerrada el 2026-12-02, el día en que se abrió: 11 de 11 en local y
+  en la integración continua
 - **Entrada al tablero:** 2026-12-02. El tribunal pidió *verificar las restricciones y
   transacciones de PostgreSQL, la numeración diaria, los precios históricos y la concurrencia*
 - **Autor:** Jorge Luis Gutierrez Rivera — UAJMS
@@ -99,8 +99,8 @@ dos ventas **en el mismo instante**.
 
 ## 7. Commits previstos
 
-`15-P` (este plan, `095bd0a`) · `15-1` (suite y casos) · `15-2` (CI, reporte, tabla de casos,
-README) · `15-E` (cierre: evidencia en este archivo).
+`15-P` (este plan, `095bd0a`) · `15-1` (suite y casos, `2323ece`) · `15-2` (CI, reporte, tabla
+de casos, README, `814468a`) · `15-E` (cierre: evidencia en este archivo).
 
 ## 8. Revisiones
 
@@ -109,6 +109,7 @@ README) · `15-E` (cierre: evidencia en este archivo).
 | 2026-12-02 | Plan propuesto | — |
 | 2026-12-02 | Revisión del autor, junto con los planes 15 a 20 | Aprobado |
 | 2026-12-02 | Al construirla: un caso 0 (la API contra la base, el criterio de la fase A); el caso 9 con ocho restricciones en vez de cinco (se suman el motivo en blanco, el número del día 0 y el pedido pendiente sin cliente); y la comprobación de que la suite falla si se quita el bloqueo (sección 9) | Dentro del alcance: no cambia el código de la API ni el esquema |
+| 2026-12-02 | La corrida de la CI sobre `814468a`, con los tres trabajos en verde | Cerrada |
 
 ## 9. Evidencia
 
@@ -116,7 +117,7 @@ README) · `15-E` (cierre: evidencia en este archivo).
 |---|---|---|
 | A — soporte | El caso 0 en verde: `GET /salud` responde `ok` contra la base real, con la carta cargada | ✅ 2-dic |
 | B — casos 1 a 10 | 11 de 11 en verde, en **cinco corridas seguidas** y en la del reporte | ✅ 2-dic |
-| C — CI, reporte, tabla, README | Reporte, tabla (CP-32 a CP-41) y README hechos; falta la corrida en GitHub | 🟡 |
+| C — CI, reporte, tabla, README | El trabajo *Integracion (PostgreSQL)* en verde en GitHub, con el reporte, la tabla (CP-32 a CP-41) y el README | ✅ 2-dic |
 
 **El entorno, 2-dic, en local:** PostgreSQL 17.10 (`postgres:17-alpine`, la imagen de
 producción) en un contenedor efímero en el puerto 5433; Node 24.22.1; Windows 11. Cada caso
@@ -139,6 +140,14 @@ probando nada. Se quitó cada mecanismo, uno a la vez, y se volvió a correr:
   **200 y 200**.
 
 Los dos archivos se restauraron y su huella SHA-256 se comparó con la original: idénticas.
+
+**Fase C, en GitHub.** Con el push de `15-2`, la corrida
+[47005782933](https://github.com/jorgeluisgutierrezrivera/max-pizzapp/actions/runs/47005782933)
+de *Pruebas* (sobre `814468a`) dejó en verde sus tres trabajos: *API (npm test)*, *App (flutter
+test)* y el nuevo, ***Integracion (PostgreSQL)***. Este último levantó `postgres:17-alpine` como
+servicio, corrió la suite y su reporte, y guardó el artefacto `reporte-integracion`, en 27 s, en
+una máquina limpia de Ubuntu 24.04. La corrida de `2323ece`, el commit anterior, también quedó
+en verde: ese commit todavía no tenía el trabajo nuevo, y la suite de la API no cambió.
 
 **Ningún hallazgo:** los diez casos del plan pasaron sin tocar el código de la API ni el
 esquema.
