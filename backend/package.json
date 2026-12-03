@@ -11,7 +11,9 @@
   "scripts": {
     "start": "node src/index.js",
     "test": "node --test test/*.test.js",
-    "test:reporte": "node scripts/reporte-de-pruebas.js"
+    "test:reporte": "node scripts/reporte-de-pruebas.js",
+    "test:integracion": "node --test --test-concurrency=1 test-integracion/*.test.js",
+    "test:integracion:reporte": "node scripts/reporte-de-integracion.js"
   },
   "dependencies": {
     "express": "5.2.1",
