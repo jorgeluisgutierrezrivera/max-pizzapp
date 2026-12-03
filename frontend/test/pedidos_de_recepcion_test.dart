@@ -133,6 +133,9 @@ final usuario = Usuario.desdeJson({
 class Escena {
   final canal = CanalDePrueba();
   final timbre = TimbreDePrueba();
+
+  /// La hora del dispositivo, que la prueba puede adelantar (la señal de demora, RF-10).
+  DateTime hora = ahora;
   List<Map<String, dynamic>> pedidos = [];
   var lecturas = 0;
   final cambios = <(int, EstadoPedido, int)>[];
@@ -181,7 +184,7 @@ class Escena {
       timbre: timbre,
       llamar: llamadas.add,
       ponerTitulo: titulos.add,
-      reloj: () => ahora,
+      reloj: () => hora,
     ),
   );
 }
@@ -518,6 +521,66 @@ void main() {
         t.getTopLeft(find.byKey(const Key('recepcion-pedido-1'))).dx,
         t.getTopLeft(find.byKey(const Key('recepcion-pedido-2'))).dx,
       );
+      expect(t.takeException(), isNull);
+    });
+  });
+
+  group('la señal de demora (RF-10, CA-10.2, D-84)', () {
+    Map<String, dynamic> conEspera(Map<String, dynamic> pedido, Duration espera) => {
+      ...pedido,
+      'creadoEn': ahora.subtract(espera).toIso8601String(),
+    };
+    const casi = Duration(minutes: 14, seconds: 59);
+    const pasado = Duration(minutes: 15, seconds: 1);
+
+    test('solo un pedido en cocina, y solo al superar los 15 minutos', () {
+      final momento = ahora;
+      Pedido pedido(String estado, Duration espera) =>
+          Pedido.desdeJson(conEspera(jsonPedido(1, estado: estado), espera));
+      expect(esperaRazonable, const Duration(minutes: 15));
+      expect(pedido('pendiente', casi).demorado(momento), isFalse);
+      expect(pedido('pendiente', const Duration(minutes: 15)).demorado(momento), isFalse, reason: 'superar, no llegar');
+      expect(pedido('pendiente', pasado).demorado(momento), isTrue);
+      expect(pedido('en_preparacion', pasado).demorado(momento), isTrue);
+      for (final estado in ['listo', 'entregado', 'cancelado']) {
+        expect(pedido(estado, const Duration(hours: 2)).demorado(momento), isFalse, reason: estado);
+      }
+    });
+
+    testWidgets('en Pedidos: a los 14:59 no, a los 15:01 sí; el listo, nunca', (t) async {
+      await abrir(t, [
+        conEspera(jsonPedido(1), casi),
+        conEspera(jsonPedido(2), pasado),
+        conEspera(jsonPedido(3, estado: 'en_preparacion'), pasado),
+        conEspera(jsonPedido(4, estado: 'listo'), const Duration(minutes: 40)),
+      ]);
+      expect(find.byKey(const Key('demorado-1')), findsNothing);
+      expect(find.byKey(const Key('demorado-4')), findsNothing, reason: 'listo: ya no espera a cocina');
+      for (final id in [2, 3]) {
+        expect(enTarjeta(id, find.text('Demorado')), findsOneWidget, reason: 'pedido $id');
+        expect(enTarjeta(id, find.byIcon(Icons.hourglass_bottom)), findsOneWidget, reason: 'pedido $id');
+      }
+      // Junto al tiempo de espera, que sigue ahí.
+      expect(enTarjeta(2, find.text('hace 15 min · 70000001')), findsOneWidget);
+    });
+
+    testWidgets('aparece sola al pasar los 15 minutos, y se va cuando cocina lo marca listo', (t) async {
+      final e = await abrir(t, [
+        conEspera(jsonPedido(5, estado: 'en_preparacion'), const Duration(minutes: 14, seconds: 50)),
+      ]);
+      expect(find.byKey(const Key('demorado-5')), findsNothing);
+      e.hora = ahora.add(const Duration(seconds: 30));
+      await t.pump(const Duration(seconds: 30));
+      expect(find.byKey(const Key('demorado-5')), findsOneWidget);
+      e.canal.cambios.add({'id': 5, 'anterior': 'en_preparacion', 'nuevo': 'listo', 'fechaHora': 'x'});
+      await t.pumpAndSettle();
+      expect(enTarjeta(5, find.text('Listo')), findsOneWidget);
+      expect(find.byKey(const Key('demorado-5')), findsNothing);
+    });
+
+    testWidgets('en el celular, la etiqueta entra sin desbordar la tarjeta', (t) async {
+      await abrir(t, [conEspera(jsonPedido(2), pasado)], ancho: 360, alto: 740);
+      expect(find.byKey(const Key('demorado-2')), findsOneWidget);
       expect(t.takeException(), isNull);
     });
   });

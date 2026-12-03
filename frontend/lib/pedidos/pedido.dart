@@ -126,6 +126,11 @@ class Pedido {
   /// "Pedido 12". Sin número del día (un pedido anterior a D-35), el identificador.
   String get etiqueta => numero == null ? 'Pedido #$id' : 'Pedido $numero';
 
+  /// Si ya pasó la espera razonable (CA-10.2, D-84): sigue en cocina y lleva más de
+  /// [esperaRazonable] desde que se registró. Listo, entregado o cancelado, nunca: la demora
+  /// que importa es la de un pedido que el cliente todavía espera.
+  bool demorado(DateTime ahora) => estado.enCocina && ahora.difference(creadoEn) > esperaRazonable;
+
   List<LineaDePedido> get pizzas => lineas.where((l) => l.esPizza).toList();
   List<LineaDePedido> get otros => lineas.where((l) => !l.esPizza).toList();
 
@@ -165,6 +170,12 @@ class Pedido {
     );
   }
 }
+
+/// Cuánto puede esperar un pedido antes de marcarse «Demorado» (D-84): 15 minutos desde que
+/// se registró, el tiempo de preparación que estimó la dueña (12 a 15 minutos). Se cuenta
+/// desde el registro porque la espera del cliente empieza al pedir, no cuando cocina empieza.
+/// Fijo: no se configura desde la app.
+const esperaRazonable = Duration(minutes: 15);
 
 /// "21:41", en la hora del dispositivo: la del local.
 String horaCorta(DateTime momento) {

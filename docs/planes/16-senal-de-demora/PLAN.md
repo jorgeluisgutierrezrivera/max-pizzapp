@@ -5,7 +5,7 @@
 
 - **Tarjeta:** 16 — La señal de demora (RF-10)
 - **Incremento:** revisión del tribunal (diciembre)
-- **Estado:** Aprobado — 2026-12-02
+- **Estado:** En curso — fase A hecha el 2026-12-02; falta la fase B, en producción
 - **Entrada al tablero:** 2026-12-02. El tribunal pidió *completar o justificar RF-10*
 - **Autor:** Jorge Luis Gutierrez Rivera — UAJMS
 
@@ -49,7 +49,7 @@ pero falta **CA-10.2: al superar 15 minutos, el pedido activo muestra «Demorado
 
 | Fase | Qué | Criterio de cierre |
 |---|---|---|
-| A | Etiqueta en Cocina y Recepción + pruebas | `flutter analyze` sin problemas y `flutter test` en verde |
+| A ✅ 2-dic | Etiqueta en Cocina y Recepción + pruebas | `flutter analyze` sin problemas y `flutter test` en verde |
 | B | Producción fuera del horario del local | Web publicada (versión nueva en `version.json`), APK 0.5.0 en su Release con SHA-256, el autor lo ve en la PC y en el teléfono |
 
 ## 5. Commits previstos
@@ -62,3 +62,37 @@ pero falta **CA-10.2: al superar 15 minutos, el pedido activo muestra «Demorado
 |---|---|---|
 | 2026-12-02 | Plan propuesto | — |
 | 2026-12-02 | Revisión del autor, junto con los planes 15 a 20 | Aprobado |
+| 2026-12-02 | La sección 2 cita RNF-03 para «texto e ícono, no solo color»; el criterio que lo pide es CA-10.2 (*«demorado», además del color*). RNF-03 trata los pasos de la venta y los cuatro estados de cada vista | Se corrige la cita en el código y en la evidencia; el alcance no cambia |
+
+## 7. Evidencia
+
+**Fase A (2-dic, noche).**
+
+- **El código.** `Pedido.demorado(ahora)` en `lib/pedidos/pedido.dart`: verdadero si el pedido
+  sigue en cocina (pendiente o en preparación) y lleva **más** de `esperaRazonable`, 15 minutos,
+  desde `creadoEn`. La etiqueta es un solo widget, `EtiquetaDemorado`
+  (`lib/pantallas/etiqueta_demorado.dart`): «Demorado» con un reloj de arena, letra blanca sobre
+  el rojo de error del tema. En la cola de cocina va primera entre las etiquetas de la tarjeta;
+  en *Pedidos* de recepción, junto a *hace N min*. Las dos pantallas ya se redibujaban cada 30 s
+  por *hace N min*: la etiqueta aparece con ese mismo redibujo, a lo sumo 30 s después de los 15
+  minutos. El orden de la cola no cambió. La API y la base, tampoco.
+- **Las pruebas.** `flutter analyze`: sin problemas. `flutter test`: **347 de 347** (eran 338),
+  en [`docs/pruebas/reportes/app.txt`](../../pruebas/reportes/app.txt). Las 9 nuevas: en cocina,
+  14:59 y 15:01 pendiente y en preparación, la etiqueta que aparece sola al pasar 30 s sin
+  volver a leer la cola, el orden por llegada y el celular de 360 px; en recepción, la regla por
+  estado (listo, entregado y cancelado nunca; a los 15:00 justos, todavía no), 14:59 y 15:01 con
+  un listo de 40 minutos, la que aparece sola y se va al pasar a listo, y el celular; y el
+  contraste de la etiqueta, 6,5 a 1. Casos CP-42 y CP-43 en
+  [`docs/pruebas/README.md`](../../pruebas/README.md).
+- **Las pruebas fallan cuando la regla se rompe.** Con «llegar a 15» en vez de «superar 15»,
+  falló 1; sin mirar el estado, 3; con el umbral en 16 minutos, 7. El archivo se restauró y su
+  SHA-256 coincidió con el original.
+- **Cómo se ve.** Una captura de las tarjetas dibujadas con las fuentes reales: cocina con un
+  pedido de 16 minutos (con la etiqueta) y uno en preparación de 14 (sin ella); recepción con
+  uno de 16 (con ella) y un listo de 25 (sin ella); y una tarjeta a 360 px. Va en
+  `documento/evidencias/2026-12-02-demorado-tarjetas.png`, fuera del repositorio, como las
+  demás capturas.
+
+**Fase B:** pendiente. Fuera del horario del local: la web con `scripts/publicar-web.sh` y el
+APK 0.5.0+5 con `scripts/compilar-apk.sh`, su *Release* con el SHA-256 y la prueba del autor en
+la PC y en el teléfono.

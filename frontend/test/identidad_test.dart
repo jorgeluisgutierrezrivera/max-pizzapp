@@ -68,6 +68,11 @@ void main() {
       expect(contraste(colores.onErrorContainer, colores.errorContainer), greaterThanOrEqualTo(4.5));
     });
 
+    test('la etiqueta Demorado (CA-10.2) se lee: letra blanca de 13 px sobre el rojo de error', () {
+      // 13 px en negrita no es texto grande: le toca el mínimo de texto normal.
+      expect(contraste(colores.onError, colores.error), greaterThanOrEqualTo(4.5));
+    });
+
     test('el botón de Terminar venta lleva texto blanco grande, que así cumple el mínimo', () {
       final estilo = estiloBotonRojo();
       final fondo = estilo.backgroundColor!.resolve({})!;

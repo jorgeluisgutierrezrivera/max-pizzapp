@@ -28,7 +28,7 @@ del repositorio, con los reportes de la API y de la integración como artefactos
 |---|---|---|---|---|---|
 | **API** | Cada ruta, el token y el rol, la validación, el precio, los estados, el canal en vivo y el contrato OpenAPI. La base es simulada y anota cada consulta; los tokens los firma un emisor local | `node:test` (Node 24) | `cd backend && npm test` | Node | [`api.txt`](reportes/api.txt), [`api-junit.xml`](reportes/api-junit.xml) |
 | **Integración** (tarjeta 15) | Lo que la base simulada no puede probar, **ejecutado por PostgreSQL**: el número del día con ventas simultáneas, la venta que falla a mitad, el día de Bolivia, el precio histórico, dos personas sobre el mismo pedido y las restricciones del esquema. La API real, con un pool de 10 conexiones como en producción; cada caso, en su base desechable con las migraciones | `node:test` y `pg`, contra PostgreSQL 17 | `cd backend && npm run test:integracion` | Node y un PostgreSQL de la misma máquina: el `docker run` del [README](../../README.md#pruebas) | [`integracion.txt`](reportes/integracion.txt) |
-| **App** | La venta, los pedidos, la cocina, el acceso en la web y en el APK, la sesión, el canal y sus cortes, los avisos, los anchos de pantalla y el contraste | `flutter_test` | `cd frontend && flutter test` | Flutter 3.44.8 | [`app.txt`](reportes/app.txt) |
+| **App** | La venta, los pedidos, la cocina, la señal de demora, el acceso en la web y en el APK, la sesión, el canal y sus cortes, los avisos, los anchos de pantalla y el contraste | `flutter_test` | `cd frontend && flutter test` | Flutter 3.44.8 | [`app.txt`](reportes/app.txt) |
 | **Las dos, con sus reportes** | | | `bash scripts/correr-pruebas.sh` | Node y Flutter | `api.txt`, `app.txt` |
 | **Sondas de punta a punta** | Lo mismo que una persona, contra un entorno real, en seis sondas: el acceso por PKCE con las cuentas de prueba, la salud y el token, la carta y los pedidos en la base de verdad con las carreras que decide su bloqueo, la matriz de errores y la disponibilidad de los productos | Python 3, sin paquetes | `python pruebas/correr_sondas.py` | El entorno levantado, o la URL pública y la contraseña de prueba | [`sonda-*.txt`](reportes/) |
 | **Tiempo real** (RNF-01) | Cuánto tarda en llegar cada aviso en vivo, del cambio a la otra pantalla, en 30 repeticiones | `socket.io-client` (Node), desde Python | `python pruebas/tiempo-real/medir_aviso.py` | Igual que las sondas | [`tiempo-real.txt`](reportes/tiempo-real.txt) |
@@ -82,8 +82,8 @@ dos teléfonos (8-oct).
 ## La tabla de casos
 
 Camino feliz y error de cada requisito *Must* (RF-01 a RF-07), los casos de seguridad, los
-requisitos no funcionales, RF-13 (la disponibilidad de los productos) y la integridad de los
-datos en PostgreSQL real. **Obtenido** es lo que
+requisitos no funcionales, RF-13 (la disponibilidad de los productos), la integridad de los
+datos en PostgreSQL real y RF-10 (la señal de demora). **Obtenido** es lo que
 dio la última corrida; **Evidencia**, dónde verlo: un reporte de esta carpeta, una prueba
 automática por su nombre, un commit o una captura. **Estado:** ✅ aprobado; 🟡 parcial, con
 lo que le falta dicho en la fila.
@@ -183,3 +183,21 @@ probar, uno a la vez, y se volvió a correr:
 Después se restauraron los dos archivos y se comprobó con su huella SHA-256 que quedaron
 idénticos al original: el código de la API no cambió. Para repetirlo, basta con quitar esa
 consulta o esa cláusula y correr `npm run test:integracion`.
+
+### RF-10: la señal de demora (*Could*)
+
+Un pedido que sigue en cocina, pendiente o en preparación, y lleva **más de 15 minutos** desde
+que se registró se marca **«Demorado»** (D-84), en la cola de cocina y en *Pedidos* de
+recepción (tarjeta 16). Cada pantalla hace la cuenta con el reloj del dispositivo y la hora de
+registro que el pedido ya trae: la API y la base no cambiaron. En las pruebas, la hora la fija
+la prueba.
+
+| ID | Criterio | Escenario | Esperado | Obtenido | Estado | Evidencia |
+|---|---|---|---|---|---|---|
+| CP-42 | CA-10.2 | Pedidos pendientes y en preparación a los 14:59 y a los 15:01 de su registro, en la cola de cocina y en *Pedidos* de recepción; un listo de 40 minutos | A los 14:59, nada; a los 15:01, «Demorado», con texto e ícono además del color; el listo, nunca. La cola sigue en orden de llegada | Así en las dos pantallas, también en un celular de 360 px sin desbordes. Listo, entregado y cancelado no se marcan ni a las 2 horas; a los 15:00 justos, todavía no. La letra blanca sobre el rojo de la etiqueta, contraste de 6,5 a 1 | 🟡 falta verlo en producción, en la PC y en el APK 0.5.0 (fase B de la tarjeta 16) | app: *la señal de demora (RF-10, CA-10.2, D-84)*, en `pantalla_cocina_test.dart` y `pedidos_de_recepcion_test.dart`, y *la etiqueta Demorado (CA-10.2) se lee…* ([`app.txt`](reportes/app.txt)) |
+| CP-43 | CA-10.1 y CA-10.2 | La pantalla abierta mientras el pedido cruza los 15 minutos | La etiqueta aparece sola, sin recargar ni tocar nada | Con el pedido a los 14:50, al pasar 30 s en el dispositivo la tarjeta dice *hace 15 min* y «Demorado», sin volver a leer la cola. En recepción, se va cuando cocina lo marca listo | 🟡 igual que CP-42 | app: *aparece sola al pasar los 15 minutos…*, en las dos pantallas |
+
+**Las pruebas fallan cuando la regla se rompe.** Se cambió a propósito la regla, una cosa a la
+vez, y se corrieron las pruebas de las dos pantallas: con «llegar a 15 minutos» en vez de
+«superarlos», falló 1 prueba; sin mirar el estado del pedido, 3; con el umbral en 16 minutos,
+7. Después se restauró el archivo y su huella SHA-256 se comparó con la original: idénticas.

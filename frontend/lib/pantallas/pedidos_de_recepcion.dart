@@ -8,6 +8,7 @@ import '../carta/producto.dart';
 import '../pedidos/pedido.dart';
 import '../pedidos/pedidos_en_vivo.dart';
 import '../tema.dart';
+import 'etiqueta_demorado.dart';
 import 'venta/comunes.dart';
 import 'venta/modal_agregar.dart';
 
@@ -71,7 +72,7 @@ class _PedidosDeRecepcionState extends State<PedidosDeRecepcion> {
   @override
   void initState() {
     super.initState();
-    // Cada 30 s se redibuja "hace N min".
+    // Cada 30 s se redibujan "hace N min" y la señal de demora.
     _minutero = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted) setState(() {});
     });
@@ -364,9 +365,19 @@ class TarjetaDeRecepcion extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4),
-            Text(
-              [haceCuanto(pedido.creadoEn, ahora), ?celular].join(' · '),
-              style: tema.textTheme.bodySmall?.copyWith(color: colores.onSurfaceVariant),
+            // La demora, junto al tiempo de espera: el mostrador la ve antes de que pregunte el
+            // cliente (CA-10.2).
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  [haceCuanto(pedido.creadoEn, ahora), ?celular].join(' · '),
+                  style: tema.textTheme.bodySmall?.copyWith(color: colores.onSurfaceVariant),
+                ),
+                if (pedido.demorado(ahora)) EtiquetaDemorado(key: Key('demorado-$id')),
+              ],
             ),
             const Divider(height: 20),
             for (final linea in pedido.pizzas)

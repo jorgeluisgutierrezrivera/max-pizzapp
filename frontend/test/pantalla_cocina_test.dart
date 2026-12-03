@@ -161,6 +161,9 @@ class Escena {
   final canal = CanalDePrueba();
   final timbre = TimbreDePrueba();
   final red = RedDePrueba();
+
+  /// La hora del dispositivo, que la prueba puede adelantar (la señal de demora, RF-10).
+  DateTime hora = ahora;
   final pantalla = PantallaDePrueba();
 
   /// El timbre del APK, en vez del de prueba.
@@ -226,7 +229,7 @@ class Escena {
       },
       red: red,
       pantallaEncendida: pantalla,
-      reloj: () => ahora,
+      reloj: () => hora,
     ),
   );
 }
@@ -601,6 +604,68 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byKey(const Key('pedido-8')), findsNothing);
       expect(e.timbre.sonidos, 0);
+    });
+  });
+
+  group('la señal de demora (RF-10, CA-10.2, D-84)', () {
+    /// Un pedido registrado hace [espera], en vez de hace minutos redondos.
+    Map<String, dynamic> conEspera(Map<String, dynamic> pedido, Duration espera) => {
+      ...pedido,
+      'creadoEn': ahora.subtract(espera).toIso8601String(),
+    };
+    const casi = Duration(minutes: 14, seconds: 59);
+    const pasado = Duration(minutes: 15, seconds: 1);
+
+    testWidgets('a los 14:59 todavía no; a los 15:01 sí, esté pendiente o en preparación', (t) async {
+      await abrir(t, [
+        conEspera(json(1), casi),
+        conEspera(json(2), pasado),
+        conEspera(json(3, estado: 'en_preparacion'), casi),
+        conEspera(json(4, estado: 'en_preparacion'), pasado),
+      ]);
+      expect(find.byKey(const Key('demorado-1')), findsNothing);
+      expect(find.byKey(const Key('demorado-3')), findsNothing);
+      // La etiqueta, además del color: con texto y con ícono.
+      for (final id in [2, 4]) {
+        expect(find.byKey(Key('demorado-$id')), findsOneWidget, reason: 'pedido $id');
+        expect(enTarjeta(id, find.text('Demorado')), findsOneWidget, reason: 'pedido $id');
+        expect(enTarjeta(id, find.byIcon(Icons.hourglass_bottom)), findsOneWidget, reason: 'pedido $id');
+      }
+      expect(find.text('Demorado'), findsNWidgets(2));
+    });
+
+    testWidgets('aparece sola al pasar los 15 minutos, sin recargar ni tocar nada', (t) async {
+      final e = await abrir(t, [conEspera(json(5), const Duration(minutes: 14, seconds: 50))]);
+      expect(find.byKey(const Key('demorado-5')), findsNothing);
+      expect(enTarjeta(5, find.text('hace 14 min')), findsOneWidget);
+      final lecturas = e.lecturas;
+      // Pasan 30 s en el dispositivo: el minutero redibuja la tarjeta.
+      e.hora = ahora.add(const Duration(seconds: 30));
+      await t.pump(const Duration(seconds: 30));
+      expect(find.byKey(const Key('demorado-5')), findsOneWidget);
+      expect(enTarjeta(5, find.text('hace 15 min')), findsOneWidget);
+      expect(e.lecturas, lecturas, reason: 'la cuenta es local: no vuelve a leer la cola');
+    });
+
+    testWidgets('el orden de la cola no cambia: sigue siendo por llegada', (t) async {
+      // El 6 llegó primero y ya está demorado; el 7, después y no. El 6 sigue primero, y el
+      // demorado no salta adelante de uno que llegó antes.
+      await abrir(t, [
+        conEspera(json(7), const Duration(minutes: 3)),
+        conEspera(json(6), const Duration(minutes: 20)),
+        conEspera(json(8), const Duration(minutes: 1)),
+      ]);
+      final x = [
+        for (final id in [6, 7, 8]) t.getTopLeft(find.byKey(Key('pedido-$id'))).dx,
+      ];
+      expect(x, orderedEquals([...x]..sort()), reason: '6, 7 y 8, de izquierda a derecha');
+      expect(find.byKey(const Key('demorado-6')), findsOneWidget);
+    });
+
+    testWidgets('en el celular, la etiqueta entra sin desbordar la tarjeta', (t) async {
+      await abrir(t, [conEspera(json(2, estado: 'en_preparacion'), pasado)], ancho: 360, alto: 740);
+      expect(find.byKey(const Key('demorado-2')), findsOneWidget);
+      expect(t.takeException(), isNull);
     });
   });
 

@@ -12,6 +12,7 @@ import 'aviso_sin_conexion.dart';
 import 'aviso_sin_sonido.dart';
 import 'boton_de_sonido.dart';
 import 'esqueleto_rol.dart';
+import 'etiqueta_demorado.dart';
 import 'panel_de_carta.dart';
 import 'pantalla_encendida.dart';
 import 'red.dart';
@@ -125,7 +126,7 @@ class _PantallaCocinaState extends State<PantallaCocina> {
     _canal.conectar();
     _cargar();
     widget.pantallaEncendida.mantener();
-    // Cada 30 s se redibuja "hace N min".
+    // Cada 30 s se redibujan "hace N min" y la señal de demora.
     _minutero = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted) setState(() {});
     });
@@ -530,6 +531,9 @@ class TarjetaDeCocina extends StatelessWidget {
               spacing: 6,
               runSpacing: 6,
               children: [
+                // Primero, para que se vea antes que lo demás (CA-10.2). El orden de la cola
+                // no cambia: sigue siendo por llegada.
+                if (pedido.demorado(ahora)) EtiquetaDemorado(key: Key('demorado-${pedido.id}')),
                 _Chip(
                   texto: pedido.paraLlevar ? 'Para llevar' : 'Para comer aquí',
                   icono: pedido.paraLlevar ? Icons.takeout_dining : Icons.restaurant,
