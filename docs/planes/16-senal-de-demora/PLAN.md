@@ -5,7 +5,8 @@
 
 - **Tarjeta:** 16 — La señal de demora (RF-10)
 - **Incremento:** revisión del tribunal (diciembre)
-- **Estado:** En curso — fase A hecha el 2026-12-02; falta la fase B, en producción
+- **Estado:** ✅ **Hecho** — cerrada el 2026-12-03: la fase A el 2-dic y la fase B, en
+  producción, el 3-dic, con la web y el APK 0.5.0 probados por el autor
 - **Entrada al tablero:** 2026-12-02. El tribunal pidió *completar o justificar RF-10*
 - **Autor:** Jorge Luis Gutierrez Rivera — UAJMS
 
@@ -50,7 +51,7 @@ pero falta **CA-10.2: al superar 15 minutos, el pedido activo muestra «Demorado
 | Fase | Qué | Criterio de cierre |
 |---|---|---|
 | A ✅ 2-dic | Etiqueta en Cocina y Recepción + pruebas | `flutter analyze` sin problemas y `flutter test` en verde |
-| B | Producción fuera del horario del local | Web publicada (versión nueva en `version.json`), APK 0.5.0 en su Release con SHA-256, el autor lo ve en la PC y en el teléfono |
+| B ✅ 3-dic | Producción fuera del horario del local | Web publicada (versión nueva en `version.json`), APK 0.5.0 en su Release con SHA-256, el autor lo ve en la PC y en el teléfono |
 
 ## 5. Commits previstos
 
@@ -93,6 +94,33 @@ pero falta **CA-10.2: al superar 15 minutos, el pedido activo muestra «Demorado
   `documento/evidencias/2026-12-02-demorado-tarjetas.png`, fuera del repositorio, como las
   demás capturas.
 
-**Fase B:** pendiente. Fuera del horario del local: la web con `scripts/publicar-web.sh` y el
-APK 0.5.0+5 con `scripts/compilar-apk.sh`, su *Release* con el SHA-256 y la prueba del autor en
-la PC y en el teléfono.
+**En GitHub:** `ef7f703` (el código) y `04e5d52` (la versión 0.5.0+5), el 3-dic a las 00:07. La
+corrida 47032841819 de *Pruebas* sobre `04e5d52`, en verde: *App* en 88 s, *API* en 28 s e
+*Integracion (PostgreSQL)* en 29 s; *Instalacion*, también en verde, y lo mismo sobre `ef7f703`.
+
+**Fase B (3-dic, desde las 17:37, antes del horario del local).**
+
+- **La web:** `publicar-web.sh`, versión `20261203-173736` (141 s de compilación). Desde afuera,
+  `version.json` dice 0.5.0+5 y el `main.dart.js` de producción es idéntico al compilado y trae
+  «Demorado». La salud de la API, 200. El servidor conserva las versiones anteriores para
+  volver atrás. **La API y la base no cambiaron:** no hizo falta actualizar el servidor.
+- **El APK 0.5.0+5:** `compilar-apk.sh`, 54 465 047 bytes en 369 s, *versionName* 0.5.0 y
+  *versionCode* 5, firmado con la misma llave que las versiones anteriores (certificado
+  `3c:32:be:ac…ba:06:b0:1a`), SHA-256
+  `6e2bee57d25459682d51704c8a26b3a26c64cf2d1a489bb696dd12b1b4e1e609`.
+- **El *Release* `apk-cocina-0.5.0`:** publicado por el autor a las 21:37. Según la API pública
+  de GitHub, es el *latest* y su tag apunta a `04e5d52`. El archivo `max-pizzapp-cocina.apk`
+  pesa 54 465 047 bytes y su *digest* es `sha256:6e2bee57…e609`, igual al compilado. El enlace
+  estable `releases/latest/download/max-pizzapp-cocina.apk` redirige a `apk-cocina-0.5.0` y
+  entrega esos mismos 54 465 047 bytes.
+- **La prueba del autor, contra producción.** Desde recepción, en Chrome, registró a las 21:41
+  un pedido ficticio, el número 1 del día, *Para comer aquí*: dos pizzas y una soda. Lo dejó
+  pendiente y esperó con las dos pantallas abiertas: *Pedidos* en la PC y la cola del APK
+  0.5.0 en el teléfono. Pasados los 15 minutos, las dos tarjetas mostraron «Demorado», con el
+  reloj de arena; el teléfono marcaba las 21:57. Las dos decían todavía *hace 15 min*: los
+  minutos se cuentan enteros, así que un pedido de 15 minutos y medio dice 15 y ya pasó el
+  umbral (D-84). Las capturas, `2026-12-03-demorado-recepcion-pc.png` y
+  `2026-12-03-demorado-cocina-apk.png`, van en `documento/evidencias/`, fuera del repositorio.
+  Después, el autor canceló el pedido desde recepción con el motivo «Prueba de la tarjeta 16».
+
+**El cierre:** `16-E`, este plan, el índice de planes y los casos CP-42 y CP-43 en ✅.
