@@ -32,6 +32,9 @@
 #      proteccion de fuerza bruta y la misma politica de contrasenas.
 #   5. La pagina de acceso con el tema del local (docker/keycloak/tema/,
 #      D-77): el logo, los colores y "Pizzapp" en rojo en el titulo.
+#   6. El rol de solo consulta administracion y la cuenta de prueba
+#      administracion.demo, si el realm es anterior a la tarjeta 17
+#      (D-82). La cuenta nace sin contrasena.
 #   Al final muestra como quedo cada cosa.
 #
 # LA CUENTA DE ADMINISTRACION

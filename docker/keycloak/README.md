@@ -68,8 +68,11 @@ bash scripts/endurecer-keycloak.sh
 Se corre **una vez después del primer arranque** de una instalación nueva, y otra vez si
 cambia algo de lo que aplica. Deja las direcciones de retorno exactas, la política de
 contraseñas, los eventos y el rol por defecto vacío en el realm del sistema, y la protección
-de fuerza bruta y la política de contraseñas también en `master`, el realm de la consola. Al
-final muestra cómo quedó cada cosa. Usa la cuenta de administración del `.env`; si ya se
+de fuerza bruta y la política de contraseñas también en `master`, el realm de la consola. En
+un realm anterior a la tarjeta 17 crea, además, el rol de solo consulta `administracion` y la
+cuenta `administracion.demo`, sin contraseña (el archivo del realm los trae para una base
+nueva, pero la importación no toca un realm que ya existe). Al final muestra cómo quedó cada
+cosa. Usa la cuenta de administración del `.env`; si ya se
 reemplazó por una permanente (abajo), se indica cuál y pide la contraseña sin mostrarla:
 
 ```bash
@@ -85,8 +88,8 @@ Lo que el script hace dentro del contenedor de Keycloak está en `docker/keycloa
   `docker exec` en el contenedor `maxpizzapp-auth`.
 - **El servicio `keycloak-config`** de `docker/docker-compose.yml`, en la instalación local de
   un paso (perfil `completo`): corre una vez en cada arranque, contra Keycloak por la red
-  interna, y termina. Además asigna a `recepcion.demo` y `cocina.demo` la contraseña de
-  `KEYCLOAK_DEMO_PASSWORD`, así quien instala no tiene que hacerlo a mano. Si falla, la app no
+  interna, y termina. Además asigna a `recepcion.demo`, `cocina.demo` y `administracion.demo`
+  la contraseña de `KEYCLOAK_DEMO_PASSWORD`, así quien instala no tiene que hacerlo a mano. Si falla, la app no
   arranca y el instalador muestra sus últimas líneas.
 
 Así la configuración de seguridad de la instalación local y la de producción no pueden
@@ -112,7 +115,7 @@ de una instalación nueva: Keycloak crea la cuenta temporal únicamente cuando c
 
 ## Lo que este archivo NO contiene, y no debe contener
 
-**Ninguna contraseña.** Las dos cuentas de demostración se importan *sin credenciales*: el
+**Ninguna contraseña.** Las tres cuentas de demostración se importan *sin credenciales*: el
 archivo crea la cuenta y su rol, pero la contraseña se establece aparte. Un secreto en el
 repositorio es un secreto público, y el requisito mínimo 7 del módulo lo prohíbe
 explícitamente.
@@ -146,7 +149,7 @@ cd /opt/maxpizzapp && DP="$(grep '^KEYCLOAK_DEMO_PASSWORD=' .env | cut -d= -f2-)
 KA="$KA" KP="$KP" DP="$DP" docker exec -e KA -e KP -e DP maxpizzapp-auth sh -c '
     K=/opt/keycloak/bin/kcadm.sh; C="--config /tmp/kcadm-demo.config"
     $K config credentials $C --server http://localhost:8080 --realm master --user "$KA" --password "$KP"
-    for u in recepcion.demo cocina.demo; do $K set-password $C -r maxpizzapp --username $u --new-password "$DP"; done
+    for u in recepcion.demo cocina.demo administracion.demo; do $K set-password $C -r maxpizzapp --username $u --new-password "$DP"; done
     rm -f /tmp/kcadm-demo.config'
 ```
 

@@ -75,12 +75,34 @@ $K update "realms/$R" $C \
   -s loginTheme=maxpizzapp \
   -s 'displayNameHtml=Max <span class="mp-rojo">Pizzapp</span>'
 
+echo "6. El rol de consulta administracion y su cuenta de prueba (tarjeta 17, D-82)"
+# El archivo del realm ya los trae, pero --import-realm no toca un realm que
+# ya existe: en uno anterior a la tarjeta 17 se crean aqui. Cada paso mira
+# antes si ya esta, asi que repetirlo no cambia nada. La cuenta nace sin
+# contrasena: no se puede entrar con ella hasta que se le asigne una.
+if ! $K get roles/administracion $C -r "$R" >/dev/null 2>&1; then
+  $K create roles $C -r "$R" -s name=administracion \
+    -s 'description=Solo consulta (D-82): ve los reportes y el historial de pedidos. No registra, no cambia estados, no agota productos y no recibe la operacion en vivo.'
+  echo "   rol administracion: creado"
+else
+  echo "   rol administracion: ya estaba"
+fi
+UID_ADM=$($K get users $C -r "$R" -q username=administracion.demo -q exact=true --fields id --format csv --noquotes)
+if [ -z "$UID_ADM" ]; then
+  $K create users $C -r "$R" -s username=administracion.demo \
+    -s firstName=Administracion -s lastName=Demostracion -s enabled=true
+  echo "   cuenta administracion.demo: creada"
+else
+  echo "   cuenta administracion.demo: ya estaba"
+fi
+$K add-roles $C -r "$R" --uusername administracion.demo --rolename administracion
+
 # Solo en la instalacion local: las contrasenas de las cuentas de prueba,
 # desde KEYCLOAK_DEMO_PASSWORD (DP). En produccion se asignan aparte
 # (docker/keycloak/README.md), y este bloque no corre porque DP no llega.
 if [ -n "${DP:-}" ]; then
-  echo "6. Las contrasenas de las cuentas de prueba"
-  for u in recepcion.demo cocina.demo; do
+  echo "7. Las contrasenas de las cuentas de prueba"
+  for u in recepcion.demo cocina.demo administracion.demo; do
     $K set-password $C -r "$R" --username "$u" --new-password "$DP"
     echo "   $u: lista"
   done
@@ -94,6 +116,10 @@ $K get "clients/$CID" $C -r "$R" --fields redirectUris,webOrigins
 $K get "clients/$CID" $C -r "$R" | grep -E '"(post\.logout\.redirect\.uris|pkce\.code\.challenge\.method)"'
 echo "-- realm $R:"
 $K get "realms/$R" $C --fields passwordPolicy,eventsEnabled,eventsExpiration,bruteForceProtected,failureFactor,loginTheme,displayNameHtml
+echo "-- roles del realm:"
+$K get roles $C -r "$R" --fields name | grep '"name"' | grep -v default-roles
+echo "-- quien tiene el rol administracion:"
+$K get roles/administracion/users $C -r "$R" --fields username
 echo "-- rol por defecto (vacio = []):"
 $K get "roles/default-roles-$R/composites" $C -r "$R" --fields name
 echo "-- realm master:"
