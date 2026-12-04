@@ -13,6 +13,7 @@ import 'pantallas/segun_rol.dart';
 import 'pantallas/timbre.dart';
 import 'pedidos/pedido.dart';
 import 'reportes/fuente_de_reportes.dart';
+import 'reportes/pdf_de_reporte.dart';
 import 'tema.dart';
 
 /// Lo común a las dos entradas de la app (D-48): main.dart, la web, y main_cocina.dart, el
@@ -51,6 +52,7 @@ class SegunSesion extends StatelessWidget {
     this.pantallaEncendida = const PantallaSegunElSistema(),
     this.llamar = _sinTelefono,
     this.webDeRecepcion,
+    this.descargar,
   });
 
   final ServicioSesion sesion;
@@ -63,6 +65,9 @@ class SegunSesion extends StatelessWidget {
 
   /// Solo en el APK de cocina: la web a la que tiene que ir una cuenta de recepción.
   final Uri? webDeRecepcion;
+
+  /// Solo en la web: cómo se descarga el PDF de un reporte.
+  final Descargar? descargar;
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +124,7 @@ class SegunSesion extends StatelessWidget {
           alCerrarSesion: sesion.cerrarSesion,
           webDeRecepcion: webDeRecepcion,
           reportes: ReportesDeLaApi(api),
+          descargar: descargar,
         ),
       },
     );

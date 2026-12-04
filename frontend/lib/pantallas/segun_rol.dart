@@ -6,6 +6,7 @@ import '../api/usuario.dart';
 import '../carta/producto.dart';
 import '../pedidos/pedido.dart';
 import '../reportes/fuente_de_reportes.dart';
+import '../reportes/pdf_de_reporte.dart';
 import 'administracion/pantalla_administracion.dart';
 import 'panel_de_carta.dart';
 import 'pantalla_cargando.dart';
@@ -48,6 +49,7 @@ class PantallaSegunRol extends StatefulWidget {
     this.llamar = _sinTelefono,
     this.webDeRecepcion,
     this.reportes = const SinReportes(),
+    this.descargar,
   });
 
   final Future<Usuario> Function() cargarUsuario;
@@ -84,6 +86,9 @@ class PantallaSegunRol extends StatefulWidget {
   /// Los reportes y el historial (tarjeta 17): la pantalla de Administración y el historial
   /// de Recepción.
   final FuenteDeReportes reportes;
+
+  /// Solo en la web: cómo se descarga el PDF de un reporte.
+  final Descargar? descargar;
 
   @override
   State<PantallaSegunRol> createState() => _PantallaSegunRolState();
@@ -166,6 +171,7 @@ class _PantallaSegunRolState extends State<PantallaSegunRol> {
             usuario: usuario,
             alCerrarSesion: widget.alCerrarSesion,
             fuente: widget.reportes,
+            descargar: widget.descargar,
           ),
           null => PantallaError(
             mensaje:

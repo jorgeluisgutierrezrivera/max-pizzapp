@@ -196,7 +196,7 @@ Keycloak y la API reales. Antes de la primera vez: `cd backend && npm ci` y
 ```bash
 cd backend && npm test            # 375 pruebas: acceso (con el rol de solo consulta, 403 en toda la operación), carta, precio, pedidos, lo agregado, la disponibilidad (cada rol lo suyo, 403 con lo ajeno), canal en vivo (con su latido y el corte al vencer el token), seguridad (cabeceras, límite de peticiones, caracteres de control, cuerpos rechazados), los reportes y el historial (acceso, filtros y forma) y el contrato OpenAPI, sin base ni Keycloak reales
 cd backend && npm run test:integracion   # 20 pruebas contra PostgreSQL 17 real: el número del día con ventas simultáneas, la venta atómica, el día de Bolivia, el precio histórico, las carreras sobre un mismo pedido, las restricciones del esquema y los números exactos de los cinco reportes y del historial (necesita el docker run de arriba)
-cd frontend && flutter test       # 393 pruebas de la app: la venta, los pedidos, la cocina, la señal de demora, los reportes y el historial de Administración, el panel Carta y lo agotado, el acceso en la web y en el APK, la sesión, el canal en vivo (cortes, rechazos y el aviso de canal caído), el aviso de sonido apagado, el timbre y la pantalla encendida del APK, el contraste de colores, la venta en tres pasos, los cuatro estados de cada vista y los anchos de 1366 y 768 px sin desplazamiento horizontal
+cd frontend && flutter test       # 408 pruebas de la app: la venta, los pedidos, la cocina, la señal de demora, los reportes de Administración y su PDF, el historial, el panel Carta y lo agotado, el acceso en la web y en el APK, la sesión, el canal en vivo (cortes, rechazos y el aviso de canal caído), el aviso de sonido apagado, el timbre y la pantalla encendida del APK, el contraste de colores, la venta en tres pasos, los cuatro estados de cada vista y los anchos de 1366 y 768 px sin desplazamiento horizontal
 python pruebas/correr_sondas.py                  # las seis sondas siguientes, cada una con su reporte en docs/pruebas/reportes/
 python pruebas/identidad/probar_acceso_pkce.py   # inicio de sesión real con PKCE
 python pruebas/api/probar_salud_y_token.py       # la API con tokens reales del realm
@@ -848,3 +848,6 @@ respaldos todavía se sacan a mano: programarlos es trabajo pendiente.
 
 Uso académico. Todos los derechos reservados por el autor. El nombre, el logo y las fotos
 de Max's Pizzas se usan con autorización del local y no forman parte de esta licencia.
+La letra de los PDF de los reportes, Roboto, va dentro de la app
+([`frontend/assets/fuentes/`](frontend/assets/fuentes/)) con su propia licencia, Apache 2.0,
+cuyo texto está al lado.

@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maxpizzapp/api/usuario.dart';
 import 'package:maxpizzapp/pantallas/administracion/pantalla_administracion.dart';
+import 'package:maxpizzapp/reportes/contenido_de_reporte.dart';
+import 'package:maxpizzapp/reportes/pdf_de_reporte.dart';
 import 'package:maxpizzapp/reportes/periodo.dart';
 import 'package:maxpizzapp/reportes/reportes.dart';
 import 'package:maxpizzapp/tema.dart';
@@ -16,13 +20,20 @@ final cuentaDeAdministracion = Usuario.desdeJson({
   'roles': ['administracion'],
 });
 
-Widget app(FuenteFalsa fuente) => MaterialApp(
+/// Arma un PDF de mentira: la pantalla se prueba sin la letra ni el logo (el PDF de verdad se
+/// prueba en pdf_de_reporte_test.dart).
+Future<Uint8List> pdfDeMentira(ContenidoDeReporte c, {required String generadoPor, required DateTime impreso}) async =>
+    Uint8List.fromList('%PDF-'.codeUnits);
+
+Widget app(FuenteFalsa fuente, {Descargar? descargar, ArmarPdf armar = pdfDeMentira}) => MaterialApp(
   theme: temaMaxPizzas(),
   home: PantallaAdministracion(
     usuario: cuentaDeAdministracion,
     alCerrarSesion: () {},
     fuente: fuente,
     reloj: relojDePrueba,
+    descargar: descargar,
+    armarPdf: armar,
   ),
 );
 
@@ -135,7 +146,7 @@ void main() {
     expect(fuente.consultas.last, ('importes', semana));
     expect(
       find.descendant(
-        of: find.byKey(const Key('aclaracion-importes')),
+        of: find.byKey(const Key('aviso-del-reporte')),
         matching: find.text('Importe registrado de pedidos entregados; no es un registro de cobros.'),
       ),
       findsOneWidget,
@@ -248,12 +259,91 @@ void main() {
     expect(find.byKey(const Key('historial-cuantos')), findsOneWidget);
   });
 
+  group('El PDF', () {
+    testWidgets('cada reporte se descarga con lo que se ve, quién lo generó y cuándo', (t) async {
+      tamano(t, 1366, 768);
+      final armados = <(ContenidoDeReporte, String, DateTime)>[];
+      final descargas = <(int, String)>[];
+      Future<Uint8List> armar(ContenidoDeReporte c, {required String generadoPor, required DateTime impreso}) async {
+        armados.add((c, generadoPor, impreso));
+        return pdfDeMentira(c, generadoPor: generadoPor, impreso: impreso);
+      }
+
+      await t.pumpWidget(
+        app(FuenteFalsa(), armar: armar, descargar: (bytes, nombre) async => descargas.add((bytes.length, nombre))),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('descargar-pdf')));
+      await t.pumpAndSettle();
+      final (contenido, generadoPor, impreso) = armados.single;
+      expect(contenido.reporte, Reporte.pedidos);
+      expect(contenido.periodo, semana);
+      expect(generadoPor, 'Administracion Demostracion (administracion.demo)');
+      expect(impreso, relojDePrueba());
+      expect(descargas.single, (5, 'max-pizzapp-pedidos-2026-11-27-al-2026-12-03.pdf'));
+      expect(find.text('PDF descargado: max-pizzapp-pedidos-2026-11-27-al-2026-12-03.pdf'), findsOneWidget);
+
+      // Productos, solo bebidas: el filtro va al PDF.
+      await abrir(t, 'productos');
+      await t.tap(find.byKey(const Key('categoria-bebida')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('descargar-pdf')));
+      await t.pumpAndSettle();
+      expect(armados.last.$1.reporte, Reporte.productos);
+      expect(armados.last.$1.filtrosAplicados, contains(('Categoría', 'Bebidas')));
+      expect(descargas.last.$2, 'max-pizzapp-productos-2026-11-27-al-2026-12-03.pdf');
+
+      // Los otros tres, cada uno con el suyo.
+      for (final (pestana, reporte) in [
+        ('cancelaciones', Reporte.cancelaciones),
+        ('importes', Reporte.importes),
+        ('tiempos', Reporte.tiempos),
+      ]) {
+        await abrir(t, pestana);
+        await t.tap(find.byKey(const Key('descargar-pdf')));
+        await t.pumpAndSettle();
+        expect(armados.last.$1.reporte, reporte);
+      }
+
+      // El historial no es un reporte: no tiene PDF.
+      await abrir(t, 'historial');
+      expect(find.byKey(const Key('descargar-pdf')), findsNothing);
+    });
+
+    testWidgets('si el PDF no se puede armar, lo dice y no descarga nada', (t) async {
+      tamano(t, 1366, 768);
+      final descargas = <String>[];
+      await t.pumpWidget(
+        app(
+          FuenteFalsa(),
+          armar: (c, {required generadoPor, required impreso}) async => throw StateError('sin letra'),
+          descargar: (_, nombre) async => descargas.add(nombre),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('descargar-pdf')));
+      await t.pumpAndSettle();
+      expect(find.text('No se pudo armar el PDF. Inténtalo de nuevo.'), findsOneWidget);
+      expect(descargas, isEmpty);
+      // El botón vuelve a estar listo para otro intento.
+      expect(t.widget<ButtonStyleButton>(find.byKey(const Key('descargar-pdf'))).enabled, isTrue);
+    });
+
+    testWidgets('donde no hay cómo descargar, no hay botón', (t) async {
+      tamano(t, 1366, 768);
+      await t.pumpWidget(app(FuenteFalsa()));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('descargar-pdf')), findsNothing);
+    });
+  });
+
   group('RNF-04: sin desplazamiento horizontal', () {
     for (final (ancho, alto) in tamanosDelRnf04) {
       testWidgets('cada pestaña a ${ancho.toInt()} × ${alto.toInt()}', (t) async {
         tamano(t, ancho, alto);
         final fuente = FuenteFalsa();
-        await t.pumpWidget(app(fuente));
+        // Con el botón del PDF, como en la web.
+        await t.pumpWidget(app(fuente, descargar: (_, _) async {}));
         await t.pumpAndSettle();
         for (final p in PestanaDeAdministracion.values) {
           await abrir(t, p.name);

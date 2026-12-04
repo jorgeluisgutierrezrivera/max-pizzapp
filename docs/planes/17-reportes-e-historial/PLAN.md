@@ -5,7 +5,7 @@
 
 - **Tarjeta:** 17 — Reportes e historial, con el perfil Administración
 - **Incremento:** revisión del tribunal (diciembre)
-- **Estado:** En curso — fases A (la API) y B (la app) hechas el 2026-12-03 (títulos del tribunal, el 4); falta la revisión del autor en local, y siguen el PDF y producción
+- **Estado:** En curso — fases A (la API) y B (la app) hechas el 2026-12-03 y C (el PDF) el 4; falta que el autor descargue y abra los cinco PDF en local, y sigue producción
 - **Entrada al tablero:** 2026-12-02. El tribunal pidió *evaluar un perfil gerencial*, *definir
   quién administra usuarios, carta y precios*, sugirió cuatro reportes con filtros, gráficos,
   totales y PDF, y recomendó *complementar el historial consultable* y *medir tiempos entre estados*
@@ -93,8 +93,8 @@ cada cancelación. No hacen falta tablas nuevas.
 | Fase | Qué | Criterio de cierre |
 |---|---|---|
 | A ✅ 3-dic | API: rol y separación de roles; rutas `/api/v1/reportes/*` e `/api/v1/historial`; OpenAPI | `npm test` y `npm run test:integracion` en verde, con los casos nuevos |
-| B 🟡 3-dic | App: pantalla de Administración (filtros, totales, barras, tablas) e historial (Administración y Recepción) | `flutter analyze` sin problemas y `flutter test` en verde; revisión del autor en local |
-| C | PDF de los cinco reportes | El autor descarga y abre los cinco PDF en local |
+| B ✅ 3-dic | App: pantalla de Administración (filtros, totales, barras, tablas) e historial (Administración y Recepción) | `flutter analyze` sin problemas y `flutter test` en verde; revisión del autor en local |
+| C 🟡 4-dic | PDF de los cinco reportes | El autor descarga y abre los cinco PDF en local |
 | D | Producción, fuera del horario del local: API, rol en Keycloak (script), web; cuenta de la dueña y `administracion.demo` para el tribunal | Reportes con datos reales en producción; un 403 de Administración contra una ruta operativa |
 
 **Corte:** si al terminar el lunes 7-dic la fase D no está hecha, la tarjeta 18 (comprobante) se
@@ -218,3 +218,61 @@ rol) · `17-E` (cierre).
   de verdad, y al repetirlo dijo «ya estaba» y no cambió nada. Con esa cuenta, por PKCE:
   `/sesion` con su rol, 200 en los cinco reportes y en el historial, y 403 `ROL_SIN_PERMISO` en
   `/pedidos` y `/productos`. (El script va en `17-4`, con la fase D.)
+
+**Fase C (4-dic, madrugada): el PDF.**
+
+- **Lo que se imprime es lo que se ve.** Cada reporte se describe una sola vez
+  (`reportes/contenido_de_reporte.dart`): el título, el periodo y los filtros, el aviso, los
+  totales y cada sección con sus barras, sus columnas por día y sus tablas con la fila de total,
+  con los números de la API y sin calcular nada (D-85). La pantalla
+  (`pantallas/administracion/contenido_en_pantalla.dart`) y el PDF (`reportes/pdf_de_reporte.dart`)
+  dibujan esa misma descripción, así que no pueden mostrar números distintos. Al gráfico por día
+  de Pedidos se le sumó su tabla con el total, en la pantalla y en el papel: en el papel no hay
+  tooltip.
+- **El PDF**, con el paquete `pdf` 3.13.1 (versión fijada): tamaño carta; arriba, el logotipo,
+  *Max's Pizzas* y *Max Pizzapp · Reportes de Administración*; el **título** del reporte con las
+  palabras del tribunal y, debajo, los **filtros aplicados** (el periodo y, en Productos, la
+  categoría), **Generado por** (el nombre y el usuario de la sesión) y **Fecha y hora de
+  impresión**. Después, el aviso de los importes, los **totales**, los **gráficos de barras** y las
+  **tablas**, cada una con su total. Al pie de cada hoja, quién lo generó, cuándo y *Página n de
+  m*; desde la segunda, una línea arriba recuerda de qué reporte y periodo es. Una tabla larga
+  sigue en la hoja siguiente con su encabezado repetido, y el título de una sección no queda solo
+  al pie de una hoja. El archivo se llama `max-pizzapp-<reporte>-<desde>-al-<hasta>.pdf`.
+- **La letra va dentro de la app** (Roboto, con su licencia Apache 2.0, en
+  `frontend/assets/fuentes/`): el PDF se ve igual en cualquier visor, con sus tildes y su «ñ».
+  Roboto no tiene la flecha «→», así que los tramos de Tiempos se escriben con palabras (*Del
+  registro al inicio de la preparación*…), en la pantalla y en el PDF.
+- **La descarga** (`reportes/descarga_web.dart`): el navegador arma el archivo en la misma
+  página y lo baja con un enlace; no abre ventanas ni pide nada a otro sitio, así que la política
+  de contenido (CSP) no cambió. La importa solo `main.dart`, la web: el APK de cocina no tiene
+  Administración. Cada pestaña de reporte lleva *Descargar PDF*; mientras se arma, el botón
+  espera; si falla, la pantalla lo dice y se puede reintentar. El historial no es un reporte y no
+  tiene PDF.
+- **Las pruebas.** `flutter analyze`, sin problemas. `flutter test`: **408 de 408** (eran 393).
+  Nuevas: `contenido_de_reporte_test.dart` (7: los títulos del tribunal, el periodo como primer
+  filtro, las tablas con su total, la categoría, las cancelaciones sin datos del cliente, el aviso
+  de los importes y las medianas), `pdf_de_reporte_test.dart` (5: lo que va debajo del título, el
+  nombre del archivo, los cinco reportes armados con la letra adentro y **ningún carácter en
+  blanco**, un periodo de 92 días en varias hojas y el archivo comprimido, como se descarga) y
+  tres en `pantalla_administracion_test.dart` (cada pestaña descarga su reporte con quién y
+  cuándo, y Productos con su categoría; el error se avisa y no descarga; donde no hay cómo
+  descargar, no hay botón). El RNF-04 se prueba ahora con el botón en la pantalla. Caso CP-50
+  en `docs/pruebas/README.md`.
+- **Las pruebas fallan cuando la regla se rompe.** Quitar *Generado por* del encabezado, poner
+  otro autor en el archivo, tomar la hora de impresión de otro reloj, callar el error, escribir
+  una flecha que la letra no tiene, no llevar la categoría al PDF y quitar el total de la tabla
+  por día: cada cambio hizo fallar al menos una prueba (1, 1, 1, 1, 1, 3 y 1). Cada archivo se
+  restauró y su huella SHA-256 coincidió con la original.
+- **Los cinco PDF, mirados.** Armados con los números de la suite de integración y leídos con
+  `pdftotext`: los títulos, los filtros, *Generado por*, la fecha y hora y los mismos números de
+  la pantalla; un Pedidos de 92 días salió en cuatro hojas. Al mirarlos se corrigieron dos
+  cosas: con pocos días, las columnas por día eran bloques anchos (ahora son finas, como en la
+  pantalla), y el título de una sección podía quedar solo al pie de una hoja.
+- **En la instalación local** (4-dic, 01:10): la web reconstruida con el código nuevo. Con
+  `administracion.demo`, *Descargar PDF* en Pedidos y en Tiempos armó en el navegador
+  `max-pizzapp-pedidos-2026-11-28-al-2026-12-04.pdf` (85 787 bytes) y
+  `max-pizzapp-tiempos-2026-11-28-al-2026-12-04.pdf` (84 686): de `%PDF-1.5` a `%%EOF`, con
+  Roboto adentro y sin Helvetica, el logotipo y el autor, y la pantalla avisó «PDF descargado».
+  La consola, sin errores: la política de contenido no bloqueó nada. Para no llenar la carpeta
+  de descargas, el enlace se interceptó en la página y el archivo se leyó ahí; bajarlos y
+  abrirlos es la revisión del autor.

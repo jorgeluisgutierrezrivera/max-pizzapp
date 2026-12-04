@@ -10,6 +10,7 @@ import 'pantallas/pantalla_acceso.dart';
 import 'pantallas/red_web.dart';
 import 'pantallas/telefono_web.dart';
 import 'pantallas/timbre_web.dart';
+import 'reportes/descarga_web.dart';
 
 /// La entrada de la web: recepción y cocina en el navegador. El APK de cocina tiene la suya,
 /// main_cocina.dart (D-48); las pantallas son las mismas (app.dart).
@@ -50,6 +51,7 @@ void main() {
         timbre: TimbreWeb(),
         red: RedWeb(),
         llamar: llamarPorTelefono,
+        descargar: descargarEnElNavegador,
       ),
     ),
   );

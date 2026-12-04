@@ -285,12 +285,13 @@ class ReporteImportes {
   final Importe total;
 }
 
-/// Los cuatro tramos que mide el R5, en el orden en que los recorre un pedido.
+/// Los cuatro tramos que mide el R5, en el orden en que los recorre un pedido. Dichos con
+/// palabras, sin flechas: la letra del PDF no tiene la flecha.
 enum Tramo {
-  registroInicio('registro_inicio', 'Registro → inicio de la preparación'),
-  inicioListo('inicio_listo', 'Inicio de la preparación → listo'),
-  listoEntrega('listo_entrega', 'Listo → entrega'),
-  registroEntrega('registro_entrega', 'Registro → entrega (el recorrido entero)');
+  registroInicio('registro_inicio', 'Del registro al inicio de la preparación'),
+  inicioListo('inicio_listo', 'Del inicio de la preparación a listo'),
+  listoEntrega('listo_entrega', 'De listo a la entrega'),
+  registroEntrega('registro_entrega', 'Del registro a la entrega (el recorrido entero)');
 
   const Tramo(this.nombreApi, this.etiqueta);
   final String nombreApi;

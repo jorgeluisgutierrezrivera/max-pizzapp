@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../api/usuario.dart';
+import '../../reportes/contenido_de_reporte.dart';
 import '../../reportes/fuente_de_reportes.dart';
+import '../../reportes/pdf_de_reporte.dart';
 import '../../reportes/periodo.dart';
 import '../../reportes/reportes.dart';
 import '../../tema.dart';
 import '../esqueleto_rol.dart';
 import '../historial/vista_historial.dart';
+import 'contenido_en_pantalla.dart';
 import 'selector_de_periodo.dart';
 import 'vistas_de_reportes.dart';
 
@@ -29,6 +32,10 @@ enum PestanaDeAdministracion {
   String get titulo => reporte?.titulo ?? 'Historial de pedidos';
 }
 
+/// Quién generó el PDF: "Administracion Demostracion (administracion.demo)".
+String generadoPor(Usuario usuario) =>
+    usuario.nombre.isEmpty ? usuario.usuario : '${usuario.nombre} (${usuario.usuario})';
+
 /// La pantalla de Administración (D-82): la dueña consulta, sin tocar la operación, qué se
 /// vendió, cuánto, qué se canceló y por qué, y cuánto tardan los pedidos; y busca pedidos
 /// pasados. Es de solo lectura: no registra, no cambia estados, no agota productos y no se
@@ -44,12 +51,18 @@ class PantallaAdministracion extends StatefulWidget {
     required this.alCerrarSesion,
     required this.fuente,
     this.reloj = DateTime.now,
+    this.descargar,
+    this.armarPdf = armarPdfConLosRecursosDeLaApp,
   });
 
   final Usuario usuario;
   final VoidCallback alCerrarSesion;
   final FuenteDeReportes fuente;
   final DateTime Function() reloj;
+
+  /// Cómo llega el PDF a la persona; en la web, una descarga del navegador. Nulo: sin botón.
+  final Descargar? descargar;
+  final ArmarPdf armarPdf;
 
   @override
   State<PantallaAdministracion> createState() => _PantallaAdministracionState();
@@ -85,14 +98,37 @@ class _PantallaAdministracionState extends State<PantallaAdministracion> with Si
     super.dispose();
   }
 
+  /// Arma el PDF del reporte que se está viendo, con quién lo genera y cuándo, y lo entrega.
+  Future<void> _descargarPdf(ContenidoDeReporte contenido, Descargar descargar) async {
+    final avisos = ScaffoldMessenger.of(context);
+    try {
+      final bytes = await widget.armarPdf(
+        contenido,
+        generadoPor: generadoPor(widget.usuario),
+        impreso: widget.reloj(),
+      );
+      final nombre = nombreDelPdf(contenido);
+      await descargar(bytes, nombre);
+      avisos.showSnackBar(SnackBar(content: Text('PDF descargado: $nombre')));
+    } catch (_) {
+      avisos.showSnackBar(const SnackBar(content: Text('No se pudo armar el PDF. Inténtalo de nuevo.')));
+    }
+  }
+
   Widget _contenido(PestanaDeAdministracion pestana) {
     final fuente = widget.fuente;
+    final descargar = widget.descargar;
+    final AlDescargarPdf? alDescargar = descargar == null ? null : (c) => _descargarPdf(c, descargar);
     return switch (pestana) {
-      PestanaDeAdministracion.pedidos => VistaPedidos(fuente: fuente, periodo: _periodo),
-      PestanaDeAdministracion.productos => VistaProductos(fuente: fuente, periodo: _periodo),
-      PestanaDeAdministracion.cancelaciones => VistaCancelaciones(fuente: fuente, periodo: _periodo),
-      PestanaDeAdministracion.importes => VistaImportes(fuente: fuente, periodo: _periodo),
-      PestanaDeAdministracion.tiempos => VistaTiempos(fuente: fuente, periodo: _periodo),
+      PestanaDeAdministracion.pedidos => VistaPedidos(fuente: fuente, periodo: _periodo, alDescargar: alDescargar),
+      PestanaDeAdministracion.productos => VistaProductos(fuente: fuente, periodo: _periodo, alDescargar: alDescargar),
+      PestanaDeAdministracion.cancelaciones => VistaCancelaciones(
+        fuente: fuente,
+        periodo: _periodo,
+        alDescargar: alDescargar,
+      ),
+      PestanaDeAdministracion.importes => VistaImportes(fuente: fuente, periodo: _periodo, alDescargar: alDescargar),
+      PestanaDeAdministracion.tiempos => VistaTiempos(fuente: fuente, periodo: _periodo, alDescargar: alDescargar),
       PestanaDeAdministracion.historial => VistaHistorial(fuente: fuente, reloj: widget.reloj),
     };
   }

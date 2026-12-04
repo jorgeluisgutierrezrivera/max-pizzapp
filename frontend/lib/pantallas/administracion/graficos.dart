@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../reportes/contenido_de_reporte.dart';
 import '../../reportes/periodo.dart';
 import '../../tema.dart';
 
@@ -107,9 +108,6 @@ class SeccionDeReporte extends StatelessWidget {
   }
 }
 
-/// Una fila de un gráfico de barras: qué es, cuánto vale y cómo se escribe ese valor.
-typedef Barra = ({String etiqueta, double valor, String texto});
-
 /// Barras horizontales, de la base a la izquierda: para comparar cosas con nombre
 /// (productos, modalidades, motivos). El valor va en la punta de cada barra: son pocas.
 class BarrasHorizontales extends StatelessWidget {
@@ -194,16 +192,17 @@ class BarrasHorizontales extends StatelessWidget {
 /// sobre la columna más alta; los demás, en el tooltip y en la tabla. En el eje, cada día si
 /// son pocos; si no, el primero y el último.
 class ColumnasPorDia extends StatelessWidget {
-  const ColumnasPorDia({super.key, required this.dias, this.alto = 160});
+  const ColumnasPorDia({super.key, required this.dias, this.alto = 160, this.vacio = 'No hubo ninguno en este periodo.'});
 
-  final List<({DateTime dia, double valor, String texto})> dias;
+  final List<DiaConValor> dias;
   final double alto;
+  final String vacio;
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final maximo = dias.fold<double>(0, (m, d) => math.max(m, d.valor));
-    if (maximo == 0) return const _SinDatos('No hubo ninguno en este periodo.');
+    if (maximo == 0) return _SinDatos(vacio);
     final indiceMaximo = dias.indexWhere((d) => d.valor == maximo);
     final estiloEje = tema.textTheme.bodySmall?.copyWith(color: textoSecundario);
     return LayoutBuilder(
@@ -326,9 +325,6 @@ class _SinDatos extends StatelessWidget {
     child: Text(texto, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: textoSecundario)),
   );
 }
-
-/// Una columna de una tabla: su título, cuánto ancho toma y si es un número (a la derecha).
-typedef ColumnaDeTabla = ({String titulo, int flex, bool numero});
 
 /// Una tabla que siempre cabe en el ancho: las columnas se reparten el espacio y el texto
 /// largo pasa a otra línea, sin desplazarse de lado (RNF-04). La fila de [pie], si hay, va
