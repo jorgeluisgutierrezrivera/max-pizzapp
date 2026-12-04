@@ -10,11 +10,13 @@ import '../carta/producto.dart';
 import '../carta/venta.dart';
 import '../pedidos/pedido.dart';
 import '../pedidos/pedidos_en_vivo.dart';
+import '../reportes/fuente_de_reportes.dart';
 import '../tema.dart';
 import 'aviso_sin_conexion.dart';
 import 'aviso_sin_sonido.dart';
 import 'boton_de_sonido.dart';
 import 'esqueleto_rol.dart';
+import 'historial/vista_historial.dart';
 import 'panel_de_carta.dart';
 import 'pedidos_de_recepcion.dart';
 import 'red.dart';
@@ -81,6 +83,7 @@ class PantallaRecepcion extends StatefulWidget {
     this.llamar = _sinTelefono,
     this.ponerTitulo = ponerTituloDeLaPestana,
     this.reloj = DateTime.now,
+    this.historial,
   });
 
   final Usuario usuario;
@@ -117,6 +120,10 @@ class PantallaRecepcion extends StatefulWidget {
   final void Function(String numero) llamar;
   final void Function(int listos) ponerTitulo;
   final DateTime Function() reloj;
+
+  /// GET /api/v1/historial (tarjeta 17): el botón *Historial* de la pestaña *Pedidos* abre los
+  /// de cualquier día, para el cliente que vuelve a preguntar. Nulo: sin botón.
+  final FuenteDeReportes? historial;
 
   @override
   State<PantallaRecepcion> createState() => _PantallaRecepcionState();
@@ -253,6 +260,11 @@ class _PantallaRecepcionState extends State<PantallaRecepcion> with SingleTicker
     if (carta == null) return;
     widget.cargarCarta().then(carta.aplicarDisponibilidadDe, onError: (_) {});
   }
+
+  /// El historial se abre encima: la venta a medio armar y los pedidos quedan como estaban.
+  void _abrirHistorial(FuenteDeReportes fuente) => Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (context) => PantallaHistorial(fuente: fuente, reloj: widget.reloj)),
+  );
 
   void _abrirCarta() => mostrarPanelDeCarta(
     context,
@@ -435,6 +447,10 @@ class _PantallaRecepcionState extends State<PantallaRecepcion> with SingleTicker
                   carta: _cartaCargada,
                   imagen: widget.imagen,
                   reloj: widget.reloj,
+                  alAbrirHistorial: switch (widget.historial) {
+                    final fuente? => () => _abrirHistorial(fuente),
+                    null => null,
+                  },
                 ),
               ],
             ),

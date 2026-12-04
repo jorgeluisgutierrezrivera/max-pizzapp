@@ -36,6 +36,7 @@ class PedidosDeRecepcion extends StatefulWidget {
     required this.carta,
     required this.imagen,
     this.reloj = DateTime.now,
+    this.alAbrirHistorial,
   });
 
   final PedidosEnVivo pedidos;
@@ -56,6 +57,10 @@ class PedidosDeRecepcion extends StatefulWidget {
   final Carta? carta;
   final ConstructorImagen imagen;
   final DateTime Function() reloj;
+
+  /// Abre el historial (tarjeta 17): para el cliente que vuelve a preguntar por un pedido que
+  /// ya no está entre los activos. Nulo: sin botón.
+  final VoidCallback? alAbrirHistorial;
 
   @override
   State<PedidosDeRecepcion> createState() => _PedidosDeRecepcionState();
@@ -188,7 +193,12 @@ class _PedidosDeRecepcionState extends State<PedidosDeRecepcion> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Resumen(total: ordenados.length, listos: vivos.listos, conectado: vivos.conectado),
+            _Resumen(
+              total: ordenados.length,
+              listos: vivos.listos,
+              conectado: vivos.conectado,
+              alAbrirHistorial: widget.alAbrirHistorial,
+            ),
             if (_aviso != null) _Aviso(texto: _aviso!, alCerrar: () => setState(() => _aviso = null)),
             Expanded(
               child: ordenados.isEmpty
@@ -244,10 +254,11 @@ class _PedidosDeRecepcionState extends State<PedidosDeRecepcion> {
 
 /// Arriba: cuántos hay, cuántos listos y si el canal en vivo está conectado.
 class _Resumen extends StatelessWidget {
-  const _Resumen({required this.total, required this.listos, required this.conectado});
+  const _Resumen({required this.total, required this.listos, required this.conectado, this.alAbrirHistorial});
   final int total;
   final int listos;
   final bool conectado;
+  final VoidCallback? alAbrirHistorial;
 
   @override
   Widget build(BuildContext context) {
@@ -272,6 +283,25 @@ class _Resumen extends StatelessWidget {
               style: tema.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
+          // Junto a los activos: el pedido que no está aquí se busca en el historial.
+          if (alAbrirHistorial case final abrir?) ...[
+            if (MediaQuery.sizeOf(context).width < 600)
+              IconButton(
+                key: const Key('boton-historial'),
+                tooltip: 'Historial de pedidos',
+                onPressed: abrir,
+                icon: const Icon(Icons.history),
+              )
+            else
+              OutlinedButton.icon(
+                key: const Key('boton-historial'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)),
+                onPressed: abrir,
+                icon: const Icon(Icons.history),
+                label: const Text('Historial'),
+              ),
+            const SizedBox(width: 16),
+          ],
           Container(
             width: 10,
             height: 10,

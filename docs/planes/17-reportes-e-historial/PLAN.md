@@ -5,7 +5,7 @@
 
 - **Tarjeta:** 17 — Reportes e historial, con el perfil Administración
 - **Incremento:** revisión del tribunal (diciembre)
-- **Estado:** En curso — fase A (la API) hecha el 2026-12-03; siguen la app, el PDF y producción
+- **Estado:** En curso — fases A (la API) y B (la app) hechas el 2026-12-03 (títulos del tribunal, el 4); falta la revisión del autor en local, y siguen el PDF y producción
 - **Entrada al tablero:** 2026-12-02. El tribunal pidió *evaluar un perfil gerencial*, *definir
   quién administra usuarios, carta y precios*, sugirió cuatro reportes con filtros, gráficos,
   totales y PDF, y recomendó *complementar el historial consultable* y *medir tiempos entre estados*
@@ -93,12 +93,13 @@ cada cancelación. No hacen falta tablas nuevas.
 | Fase | Qué | Criterio de cierre |
 |---|---|---|
 | A ✅ 3-dic | API: rol y separación de roles; rutas `/api/v1/reportes/*` e `/api/v1/historial`; OpenAPI | `npm test` y `npm run test:integracion` en verde, con los casos nuevos |
-| B | App: pantalla de Administración (filtros, totales, barras, tablas) e historial (Administración y Recepción) | `flutter analyze` sin problemas y `flutter test` en verde; revisión del autor en local |
+| B 🟡 3-dic | App: pantalla de Administración (filtros, totales, barras, tablas) e historial (Administración y Recepción) | `flutter analyze` sin problemas y `flutter test` en verde; revisión del autor en local |
 | C | PDF de los cinco reportes | El autor descarga y abre los cinco PDF en local |
 | D | Producción, fuera del horario del local: API, rol en Keycloak (script), web; cuenta de la dueña y `administracion.demo` para el tribunal | Reportes con datos reales en producción; un 403 de Administración contra una ruta operativa |
 
-**Corte:** si al terminar el viernes 4-dic la fase D no está hecha, la tarjeta 18 (comprobante) se
-justifica en el documento en lugar de construirse.
+**Corte:** si al terminar el lunes 7-dic la fase D no está hecha, la tarjeta 18 (comprobante) se
+justifica en el documento en lugar de construirse. (Era el viernes 4; se movió el 4-dic, cuando
+la entrega del documento quedó para el miércoles 9 y la defensa para el martes 15.)
 
 ## 5. Pruebas
 
@@ -129,6 +130,8 @@ rol) · `17-E` (cierre).
 |---|---|---|
 | 2026-12-02 | Plan propuesto | — |
 | 2026-12-02 | Revisión del autor, junto con los planes 15 a 20 | Aprobado con un cambio: el perfil se llama Administración (antes, Gerencia) |
+| 2026-12-04 | Contraste con el informe del tribunal, punto por punto | Calza; para ser literal, cada pestaña lleva como título el nombre que el tribunal dio a su reporte |
+| 2026-12-04 | Fechas oficiales: documento a más tardar el 9-dic, defensa el 15-dic | El autor mueve el corte al lunes 7 |
 
 ## 9. Evidencia
 
@@ -160,3 +163,58 @@ rol) · `17-E` (cierre).
   Administración y dejar entrar al canal a cualquier rol: cada cambio hizo fallar al menos una
   prueba (1, 1, 1, 2 y 1). Cada archivo se restauró y su huella SHA-256 coincidió con la
   original.
+
+**Fase B (3-dic, noche): la app.**
+
+- **El rol en la app.** `Usuario` reconoce `administracion`; si una cuenta tuviera dos roles, manda
+  el operativo. Una cuenta de Administración va a su pantalla; en el APK de cocina, como
+  Recepción, ve que trabaja en la web.
+- **La pantalla de Administración** (`pantallas/administracion/`): una pestaña por reporte y una
+  para el historial. La pestaña lleva un nombre corto, para que las seis entren en la barra; arriba
+  del contenido va el **título del reporte con las palabras del tribunal**: *Pedidos por periodo,
+  modalidad y estado*, *Productos más y menos solicitados*, *Cancelaciones y motivos* e *Importes
+  de pedidos entregados*; el quinto, *Tiempos entre estados*, sale de su recomendación de medir
+  los tiempos entre estados. El PDF usará los mismos (`Reporte` en `reportes/reportes.dart`). El periodo se elige con atajos (*Hoy*, *Ayer*, *Últimos 7 días*, *Este
+  mes*, *Mes anterior*) o con *Otras fechas*, donde se escriben como día/mes/año; la app
+  controla lo mismo que el servidor (que la fecha exista, que «desde» no pase a «hasta», hasta
+  92 días) y no consulta si algo está mal. Cada pestaña consulta la primera vez que se abre y
+  después solo cuando cambia el periodo. Cada reporte trae sus totales, sus gráficos y su
+  tabla con los números de la API, sin calcular nada en la app (D-85). Los importes dicen
+  arriba, antes que nada, que no son un registro de cobros. Un producto que no se vendió no se
+  muestra entre los más solicitados (sí entre los menos); si no se vendió nada, lo dice.
+- **Los gráficos**, dibujados con widgets: una sola serie por gráfico, en el rojo de las
+  acciones; barras horizontales para comparar cosas con nombre y columnas por día. Barras
+  finas (hasta 24 px), con la punta redondeada y la base recta; el número va en la punta de
+  cada barra horizontal y, en las columnas, solo sobre la más alta; los demás, en el tooltip y
+  siempre en la tabla de al lado.
+- **El historial** (`pantallas/historial/`): filtros por periodo, estado, modalidad, número
+  (solo cifras, del 1 al 9999) y parte del nombre del cliente (hasta 60 letras); de a 20, del
+  más nuevo al más viejo, con *Anterior* y *Siguiente*; al tocar un pedido, sus líneas, el
+  total, quién lo registró y cada cambio de estado con quién, cuándo y el motivo. Lo usan
+  Administración (su pestaña) y Recepción, que lo abre con *Historial* desde la pestaña
+  *Pedidos*, encima de todo: la venta a medio armar queda como estaba. El celular solo aparece
+  si lo manda el servidor, es decir, para Recepción (D-31).
+- **Por qué *Historial* no está en la barra de Recepción.** Ahí fue primero, y la prueba del
+  RNF-04 lo frenó: a 1366 px, con un ícono más en la barra, las pestañas de Recepción se
+  desplazaban 33 px de lado. En la pestaña *Pedidos*, junto a los activos, cabe y queda donde
+  se lo busca: el pedido que no está entre los activos se busca en el historial.
+- **Las pruebas.** `flutter analyze`, sin problemas. `flutter test`: **393 de 393** (eran 347).
+  Nuevas: `reportes_test.dart` (fechas, periodo y atajos, la lectura de los cinco reportes y
+  del historial, las direcciones que arma el cliente), `pantalla_administracion_test.dart`
+  (con una fuente falsa con los números de la suite de integración: cada pestaña consulta al
+  abrirse y con el periodo elegido, las fechas malas no llegan al servidor, el error se puede
+  reintentar, el RNF-04 a 1366 y 768 px en las seis pestañas y el celular sin desbordes) e
+  `historial_test.dart` (los filtros, las páginas, el detalle con el motivo, el celular solo si
+  llega, el RNF-04 y el celular); y casos en `segun_rol_test.dart` y `cliente_api_test.dart`.
+  Las pruebas de Recepción se arman ahora con el botón *Historial*, como en la app. Casos
+  CP-48 y CP-49 en `docs/pruebas/README.md`.
+- **Las pruebas fallan cuando la regla se rompe.** Aceptar 93 días, buscar sin el estado
+  elegido, borrar la aclaración de los importes, dejar entrar a Administración al APK, cambiar el
+  título de Productos y mostrar entre los más solicitados los que no se vendieron: cada cambio
+  hizo fallar al menos una prueba. Cada archivo se restauró y su huella SHA-256 coincidió con la
+  original.
+- **En la instalación local** (3-dic, 23:50): reconstruida con el código nuevo. El paso 6 de
+  `docker/keycloak/endurecer.sh` creó el rol y la cuenta `administracion.demo` en un Keycloak
+  de verdad, y al repetirlo dijo «ya estaba» y no cambió nada. Con esa cuenta, por PKCE:
+  `/sesion` con su rol, 200 en los cinco reportes y en el historial, y 403 `ROL_SIN_PERMISO` en
+  `/pedidos` y `/productos`. (El script va en `17-4`, con la fase D.)

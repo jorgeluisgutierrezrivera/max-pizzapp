@@ -15,6 +15,7 @@ import 'package:maxpizzapp/pantallas/timbre.dart';
 import 'package:maxpizzapp/pedidos/pedido.dart';
 import 'package:maxpizzapp/pedidos/pedidos_en_vivo.dart';
 import 'package:maxpizzapp/tema.dart';
+import 'package:maxpizzapp/reportes/fuente_de_reportes.dart';
 
 import 'anchos_del_rnf04.dart';
 
@@ -154,6 +155,8 @@ class Escena {
   Widget app() => MaterialApp(
     theme: temaMaxPizzas(),
     home: PantallaRecepcion(
+      // Como en la app: la barra trae el botón Historial (tarjeta 17).
+      historial: const SinReportes(),
       usuario: usuario,
       alCerrarSesion: () {},
       cargarCarta: () async => carta,

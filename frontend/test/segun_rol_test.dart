@@ -7,6 +7,9 @@ import 'package:maxpizzapp/api/usuario.dart';
 import 'package:maxpizzapp/carta/producto.dart';
 import 'package:maxpizzapp/pantallas/pantalla_encendida.dart';
 import 'package:maxpizzapp/pantallas/segun_rol.dart';
+import 'package:maxpizzapp/reportes/fuente_de_reportes.dart';
+
+import 'soporte_reportes.dart';
 
 Usuario usuarioCon(List<String> roles, {String nombre = 'Persona de prueba'}) =>
     Usuario.desdeJson({'sub': 'x', 'nombre': nombre, 'usuario': 'cuenta', 'roles': roles});
@@ -16,6 +19,7 @@ Widget app(
   VoidCallback? alCerrar,
   Uri? webDeRecepcion,
   PantallaEncendida pantallaEncendida = const PantallaSegunElSistema(),
+  FuenteDeReportes reportes = const SinReportes(),
 }) => MaterialApp(
   home: PantallaSegunRol(
     cargarUsuario: cargar,
@@ -23,6 +27,7 @@ Widget app(
     alCerrarSesion: alCerrar ?? () {},
     webDeRecepcion: webDeRecepcion,
     pantallaEncendida: pantallaEncendida,
+    reportes: reportes,
   ),
 );
 
@@ -62,6 +67,50 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Cocina'), findsOneWidget);
     expect(find.text('Recepción'), findsNothing);
+  });
+
+  testWidgets('administracion va a la pantalla de Administracion, que consulta los reportes', (t) async {
+    t.view.physicalSize = const Size(1440, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final fuente = FuenteFalsa();
+    await t.pumpWidget(app(() async => usuarioCon(['administracion']), reportes: fuente));
+    await t.pumpAndSettle();
+    expect(find.text('Administración'), findsOneWidget);
+    expect(find.text('Recepción'), findsNothing);
+    expect(find.text('Cocina'), findsNothing);
+    expect(fuente.tipos, ['pedidos']);
+  });
+
+  testWidgets('recepcion abre el historial desde Pedidos; se abre encima y se vuelve', (t) async {
+    t.view.physicalSize = const Size(1366, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final fuente = FuenteFalsa();
+    await t.pumpWidget(app(() async => usuarioCon(['recepcion']), reportes: fuente));
+    await t.pumpAndSettle();
+    expect(fuente.consultas, isEmpty, reason: 'el historial no se consulta hasta abrirlo');
+
+    await t.tap(find.byKey(const Key('pestana-pedidos')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('boton-historial')));
+    await t.pumpAndSettle();
+    expect(find.text('Historial de pedidos'), findsOneWidget);
+    expect(fuente.tipos, ['historial']);
+
+    await t.tap(find.byTooltip('Back'));
+    await t.pumpAndSettle();
+    expect(find.text('Recepción'), findsOneWidget);
+    expect(find.byKey(const Key('resumen-pedidos')), findsOneWidget, reason: 'vuelve a Pedidos, donde estaba');
+    expect(find.text('Historial de pedidos'), findsNothing);
+  });
+
+  testWidgets('cocina no tiene historial ni reportes', (t) async {
+    final fuente = FuenteFalsa();
+    await t.pumpWidget(app(() async => usuarioCon(['cocina']), reportes: fuente));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('boton-historial')), findsNothing);
+    expect(fuente.consultas, isEmpty);
   });
 
   testWidgets('el error de la API se muestra con su mensaje y se puede reintentar', (t) async {
@@ -125,6 +174,14 @@ void main() {
       expect(find.text('Reintentar'), findsNothing, reason: 'reintentar no cambia nada');
       await t.tap(find.text('Cerrar sesión'));
       expect(cerro, isTrue);
+    });
+
+    testWidgets('una cuenta de Administracion tambien va a la web', (t) async {
+      final fuente = FuenteFalsa();
+      await t.pumpWidget(app(() async => usuarioCon(['administracion']), webDeRecepcion: web, reportes: fuente));
+      await t.pumpAndSettle();
+      expect(find.text('Esta app es para cocina. Administración trabaja en la web: maxpizzapp.tech'), findsOneWidget);
+      expect(fuente.consultas, isEmpty);
     });
 
     testWidgets('cocina entra a su pantalla, igual que en la web', (t) async {

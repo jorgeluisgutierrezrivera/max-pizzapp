@@ -270,6 +270,14 @@ void main() {
       expect(u.rol, Rol.cocina);
     });
 
+    test('administracion es el rol de solo consulta; si una cuenta tuviera dos, manda el operativo', () {
+      final u = Usuario.desdeJson({'sub': 'x', 'usuario': 'administracion.demo', 'roles': ['administracion', 'default-roles-maxpizzapp']});
+      expect(u.roles, {Rol.administracion});
+      expect(u.rol, Rol.administracion);
+      final dos = Usuario.desdeJson({'sub': 'x', 'roles': ['administracion', 'recepcion']});
+      expect(dos.rol, Rol.recepcion);
+    });
+
     test('roles ajenos al sistema se ignoran', () {
       final u = Usuario.desdeJson({'sub': 'x', 'roles': ['admin', 'otro']});
       expect(u.roles, isEmpty);

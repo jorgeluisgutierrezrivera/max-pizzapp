@@ -12,6 +12,7 @@ import 'pantallas/red.dart';
 import 'pantallas/segun_rol.dart';
 import 'pantallas/timbre.dart';
 import 'pedidos/pedido.dart';
+import 'reportes/fuente_de_reportes.dart';
 import 'tema.dart';
 
 /// Lo común a las dos entradas de la app (D-48): main.dart, la web, y main_cocina.dart, el
@@ -117,6 +118,7 @@ class SegunSesion extends StatelessWidget {
           pantallaEncendida: pantallaEncendida,
           alCerrarSesion: sesion.cerrarSesion,
           webDeRecepcion: webDeRecepcion,
+          reportes: ReportesDeLaApi(api),
         ),
       },
     );

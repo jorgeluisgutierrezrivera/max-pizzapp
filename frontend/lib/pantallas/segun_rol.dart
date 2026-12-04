@@ -5,6 +5,8 @@ import '../api/cliente_api.dart';
 import '../api/usuario.dart';
 import '../carta/producto.dart';
 import '../pedidos/pedido.dart';
+import '../reportes/fuente_de_reportes.dart';
+import 'administracion/pantalla_administracion.dart';
 import 'panel_de_carta.dart';
 import 'pantalla_cargando.dart';
 import 'pantalla_cocina.dart';
@@ -45,6 +47,7 @@ class PantallaSegunRol extends StatefulWidget {
     this.pantallaEncendida = const PantallaSegunElSistema(),
     this.llamar = _sinTelefono,
     this.webDeRecepcion,
+    this.reportes = const SinReportes(),
   });
 
   final Future<Usuario> Function() cargarUsuario;
@@ -77,6 +80,10 @@ class PantallaSegunRol extends StatefulWidget {
   /// Solo en el APK de cocina (D-48): la web a la que tiene que ir una cuenta de recepción.
   /// En la web es null y entran los dos roles.
   final Uri? webDeRecepcion;
+
+  /// Los reportes y el historial (tarjeta 17): la pantalla de Administración y el historial
+  /// de Recepción.
+  final FuenteDeReportes reportes;
 
   @override
   State<PantallaSegunRol> createState() => _PantallaSegunRolState();
@@ -115,11 +122,12 @@ class _PantallaSegunRolState extends State<PantallaSegunRol> {
         }
         final usuario = estado.requireData;
         final webDeRecepcion = widget.webDeRecepcion;
-        if (webDeRecepcion != null && usuario.rol == Rol.recepcion) {
+        if (webDeRecepcion != null && (usuario.rol == Rol.recepcion || usuario.rol == Rol.administracion)) {
           // El servidor ya la limita por rol; esto es para que se entienda por qué no ve nada.
+          final quien = usuario.rol == Rol.recepcion ? 'Recepción' : 'Administración';
           return PantallaError(
             icono: Icons.info_outline,
-            mensaje: 'Esta app es para cocina. Recepción trabaja en la web: ${webDeRecepcion.host}',
+            mensaje: 'Esta app es para cocina. $quien trabaja en la web: ${webDeRecepcion.host}',
             alCerrarSesion: widget.alCerrarSesion,
           );
         }
@@ -139,6 +147,7 @@ class _PantallaSegunRolState extends State<PantallaSegunRol> {
             timbre: widget.timbre,
             red: widget.red,
             llamar: widget.llamar,
+            historial: widget.reportes,
           ),
           Rol.cocina => PantallaCocina(
             usuario: usuario,
@@ -152,6 +161,11 @@ class _PantallaSegunRolState extends State<PantallaSegunRol> {
             timbre: widget.timbre ?? TimbreMudo(),
             red: widget.red,
             pantallaEncendida: widget.pantallaEncendida,
+          ),
+          Rol.administracion => PantallaAdministracion(
+            usuario: usuario,
+            alCerrarSesion: widget.alCerrarSesion,
+            fuente: widget.reportes,
           ),
           null => PantallaError(
             mensaje:

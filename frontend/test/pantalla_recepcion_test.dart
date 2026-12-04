@@ -15,6 +15,7 @@ import 'package:maxpizzapp/pantallas/venta/formulario_de_venta.dart';
 import 'package:maxpizzapp/pantallas/venta/modal_bebidas.dart';
 import 'package:maxpizzapp/pantallas/venta/pedido_enviado.dart';
 import 'package:maxpizzapp/tema.dart';
+import 'package:maxpizzapp/reportes/fuente_de_reportes.dart';
 
 import 'anchos_del_rnf04.dart';
 
@@ -107,6 +108,8 @@ typedef Enviar = Future<Map<String, dynamic>> Function(Map<String, dynamic> pedi
 Widget app(Future<Carta> Function() cargar, {Enviar? enviar}) => MaterialApp(
   theme: temaMaxPizzas(),
   home: PantallaRecepcion(
+    // Como en la app: la barra trae el botón Historial (tarjeta 17).
+    historial: const SinReportes(),
     usuario: usuario,
     alCerrarSesion: () {},
     cargarCarta: cargar,
@@ -927,6 +930,8 @@ void main() {
         MaterialApp(
           theme: temaMaxPizzas(),
           home: PantallaRecepcion(
+            // Como en la app: la barra trae el botón Historial (tarjeta 17).
+            historial: const SinReportes(),
             usuario: usuario,
             alCerrarSesion: () {},
             cargarCarta: () async {
@@ -1120,6 +1125,8 @@ void main() {
         MaterialApp(
           theme: temaMaxPizzas(),
           home: PantallaRecepcion(
+            // Como en la app: la barra trae el botón Historial (tarjeta 17).
+            historial: const SinReportes(),
             usuario: usuario,
             alCerrarSesion: () {},
             cargarCarta: () async => cartaDeLaPrueba,
