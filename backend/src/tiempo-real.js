@@ -11,6 +11,7 @@
 //   4. Una conexion no dura mas que su token (D-47): se corta cuando vence, y la app se
 //      reconecta con el token que ya renovo.
 const { Server } = require('socket.io');
+const { ROLES_OPERATIVOS } = require('./autenticacion');
 
 // El latido (D-44). El servidor manda un ping cada pingInterval, y el cliente da la conexion
 // por perdida si pasa pingInterval + pingTimeout sin recibir ninguno: con estos valores, 7 s.
@@ -46,7 +47,9 @@ function crearCanal(servidorHttp, { usuarioDelToken, reloj = { setTimeout, clear
   io.use(async (socket, next) => {
     try {
       const usuario = await usuarioDelToken(socket.handshake.auth && socket.handshake.auth.token);
-      if (usuario.roles.length === 0) {
+      // Solo los roles que operan pedidos: Administracion consulta y no recibe la operacion
+      // en vivo (D-82). Un token sin rol operativo no entra, aunque tenga otro rol valido.
+      if (!usuario.roles.some((r) => ROLES_OPERATIVOS.includes(r))) {
         const err = new Error('Tu rol no permite esta operacion.');
         err.data = { codigo: 'ROL_SIN_PERMISO' };
         return next(err);
@@ -62,7 +65,7 @@ function crearCanal(servidorHttp, { usuarioDelToken, reloj = { setTimeout, clear
 
   io.on('connection', (socket) => {
     const { usuario } = socket.data;
-    for (const rol of usuario.roles) socket.join(SALA[rol]);
+    for (const rol of usuario.roles) if (SALA[rol]) socket.join(SALA[rol]);
 
     // D-47: el token se comprueba al conectarse, y sin esto la conexion seguiria recibiendo
     // pedidos despues de que venciera. Se corta a esa hora; la app, que renueva el token a

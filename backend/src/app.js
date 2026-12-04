@@ -5,6 +5,7 @@ const { exigirRol, ROLES_DEL_SISTEMA } = require('./autenticacion');
 const { ErrorApi, rutaNoEncontrada, manejadorErrores } = require('./errores');
 const { rutasProductos } = require('./rutas/productos');
 const { rutasPedidos } = require('./rutas/pedidos');
+const { rutasReportes } = require('./rutas/reportes');
 const { SIN_AVISOS } = require('./tiempo-real');
 
 // La aplicacion se construye a partir de sus dependencias (base y autenticador) para que
@@ -61,6 +62,7 @@ function crearApp({ pool, autenticar, avisos = SIN_AVISOS, montarExtra, limitePo
 
   api.use(rutasProductos({ pool, autenticar, avisos }));
   api.use(rutasPedidos({ pool, autenticar, avisos }));
+  api.use(rutasReportes({ pool, autenticar }));
 
   if (montarExtra) montarExtra(api, { autenticar, exigirRol });
 

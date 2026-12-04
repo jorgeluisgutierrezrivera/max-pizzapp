@@ -1,7 +1,7 @@
 # Identidad — configuración de Keycloak
 
 `realm-maxpizzapp.json` es la **configuración de identidad del sistema versionada como
-archivo**: el *realm*, los dos roles, los dos clientes y las dos cuentas de demostración.
+archivo**: el *realm*, los tres roles, los dos clientes y las tres cuentas de demostración.
 Keycloak lo importa al arrancar (`--import-realm`), tanto en desarrollo como en el
 servidor.
 
@@ -15,7 +15,7 @@ sesión de clics imposible de repetir igual.
 | Pieza | Valor | Por qué |
 |---|---|---|
 | *Realm* | `maxpizzapp` | El espacio propio del sistema; no se usa el `master`, que es solo para administrar Keycloak |
-| Roles | `recepcion` · `cocina` | Los **dos** roles del sistema. El rol administrador quedó fuera de alcance |
+| Roles | `recepcion` · `cocina` · `administracion` | Los **dos** roles que operan pedidos y uno de **solo consulta** (tarjeta 17, D-82): `administracion` ve los reportes y el historial, y la API le responde 403 en todo lo demás. No es el «Administrador» que quedó fuera de alcance (D-13): no crea cuentas ni cambia la carta |
 | Cliente de la app | `frontend-web`, **público**, *Authorization Code* + **PKCE (S256)** | Vive en el navegador y no puede guardar un secreto. Sin PKCE, un código interceptado sirve para pedir el token |
 | Direcciones de retorno | Cuatro, **exactas**: `https://maxpizzapp.tech/` (la web), `tech.maxpizzapp.cocina:/callback` (el APK), `http://localhost:8090/` (la web en desarrollo) y `http://localhost:9999/callback` (las sondas de `pruebas/`) | Cualquier otra, aunque se parezca, se rechaza. Las mismas en desarrollo y en producción (D-53) |
 | Cliente de la API | `backend-api`, **confidencial**, sin flujos habilitados | La API no inicia sesiones: solo valida tokens. Existe para ser **audiencia** de los que emite la app |

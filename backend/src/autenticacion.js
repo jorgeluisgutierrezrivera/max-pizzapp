@@ -2,7 +2,12 @@ const jwt = require('jsonwebtoken');
 const jwksRsa = require('jwks-rsa');
 const { ErrorApi } = require('./errores');
 
-const ROLES_DEL_SISTEMA = ['recepcion', 'cocina'];
+// Los roles que operan pedidos y los de solo consulta, separados (tarjeta 17, D-82). Cada
+// ruta de la operacion y el canal en vivo exigen un rol OPERATIVO: agregar un rol de
+// consulta no le abre nada que no sea suyo. Administracion ve reportes e historial y nada mas.
+const ROLES_OPERATIVOS = ['recepcion', 'cocina'];
+const ROL_DE_CONSULTA = 'administracion';
+const ROLES_DEL_SISTEMA = [...ROLES_OPERATIVOS, ROL_DE_CONSULTA];
 
 // El token se valida en este proceso contra las claves publicas del realm, que se
 // descargan una vez y quedan en memoria. No se consulta a Keycloak en cada peticion:
@@ -83,4 +88,6 @@ function exigirRol(...permitidos) {
   };
 }
 
-module.exports = { crearAutenticador, exigirRol, ROLES_DEL_SISTEMA };
+module.exports = {
+  crearAutenticador, exigirRol, ROLES_DEL_SISTEMA, ROLES_OPERATIVOS, ROL_DE_CONSULTA,
+};

@@ -1,5 +1,5 @@
 const express = require('express');
-const { exigirRol, ROLES_DEL_SISTEMA } = require('../autenticacion');
+const { exigirRol, ROLES_OPERATIVOS } = require('../autenticacion');
 const { ErrorApi } = require('../errores');
 const { leerVenta, leerAgregado, VentaInvalida, ProductoNoDisponible, tieneControl } = require('../precio');
 const { crearPedido } = require('../pedidos/crear');
@@ -89,7 +89,7 @@ function leerMotivo(cuerpo) {
 
 function rutasPedidos({ pool, autenticar, avisos }) {
   const rutas = express.Router();
-  const deCualquierRol = [autenticar, exigirRol(...ROLES_DEL_SISTEMA)];
+  const deUnRolOperativo = [autenticar, exigirRol(...ROLES_OPERATIVOS)];
 
   async function uno(id, usuario) {
     const [pedido] = await leerPedidos(pool, [id], { verCelular: puedeVerCelular(usuario) });
@@ -110,14 +110,14 @@ function rutasPedidos({ pool, autenticar, avisos }) {
     avisar(() => avisos.pedidoNuevo(pedido));
   });
 
-  rutas.get('/pedidos', ...deCualquierRol, async (req, res) => {
+  rutas.get('/pedidos', ...deUnRolOperativo, async (req, res) => {
     const estados = leerFiltroDeEstado(req.query);
     const ids = await idsPorEstados(pool, estados);
     const pedidos = await leerPedidos(pool, ids, { verCelular: puedeVerCelular(req.usuario) });
     res.json({ pedidos });
   });
 
-  rutas.get('/pedidos/:id', ...deCualquierRol, async (req, res) => {
+  rutas.get('/pedidos/:id', ...deUnRolOperativo, async (req, res) => {
     const id = leerId(req.params.id);
     const pedido = await uno(id, req.usuario);
     if (!pedido) throw new ErrorApi(404, 'PEDIDO_NO_ENCONTRADO', `No existe el pedido #${id}.`);
@@ -137,7 +137,7 @@ function rutasPedidos({ pool, autenticar, avisos }) {
     avisar(() => avisos.pedidoActualizado(pedido));
   });
 
-  rutas.patch('/pedidos/:id/estado', ...deCualquierRol, async (req, res) => {
+  rutas.patch('/pedidos/:id/estado', ...deUnRolOperativo, async (req, res) => {
     const id = leerId(req.params.id);
     const hacia = req.body && req.body.estado;
     if (hacia === 'cancelado') {
@@ -163,4 +163,4 @@ function rutasPedidos({ pool, autenticar, avisos }) {
   return rutas;
 }
 
-module.exports = { rutasPedidos };
+module.exports = { rutasPedidos, leerId };

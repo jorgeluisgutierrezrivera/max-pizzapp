@@ -14,7 +14,9 @@ const assert = require('node:assert/strict');
 const { io: conectar } = require('socket.io-client');
 const { crearServidor } = require('../src/servidor');
 const { SIN_AVISOS, crearCanal } = require('../src/tiempo-real');
-const { firmar, ajena, deRecepcion, deCocina, sinRol, escuchar, levantarEmisor } = require('./soporte/emisor');
+const {
+  firmar, ajena, deRecepcion, deCocina, sinRol, deAdministracion, escuchar, levantarEmisor,
+} = require('./soporte/emisor');
 
 let emisor;
 let servidor;
@@ -89,6 +91,8 @@ for (const [nombre, token, codigo] of [
   ['con un token de otra aplicacion', firmar(deCocina, { audience: 'otra-aplicacion' }), 'TOKEN_INVALIDO'],
   ['con un token vencido', firmar({ ...deCocina, iat: Math.floor(Date.now() / 1000) - 7200 }, { expiresIn: '60m' }), 'TOKEN_EXPIRADO'],
   ['con un token valido pero sin los roles del sistema', firmar(sinRol), 'ROL_SIN_PERMISO'],
+  // Administracion consulta y no opera: no recibe la operacion en vivo (tarjeta 17, D-82).
+  ['con un token de administracion, el rol de solo consulta', firmar(deAdministracion), 'ROL_SIN_PERMISO'],
 ]) {
   test(`el canal rechaza una conexion ${nombre}: ${codigo}`, async () => {
     const { conectado, codigo: recibido } = await entrar(token);

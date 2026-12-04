@@ -5,7 +5,7 @@
 
 - **Tarjeta:** 17 — Reportes e historial, con el perfil Administración
 - **Incremento:** revisión del tribunal (diciembre)
-- **Estado:** Aprobado — 2026-12-02
+- **Estado:** En curso — fase A (la API) hecha el 2026-12-03; siguen la app, el PDF y producción
 - **Entrada al tablero:** 2026-12-02. El tribunal pidió *evaluar un perfil gerencial*, *definir
   quién administra usuarios, carta y precios*, sugirió cuatro reportes con filtros, gráficos,
   totales y PDF, y recomendó *complementar el historial consultable* y *medir tiempos entre estados*
@@ -92,7 +92,7 @@ cada cancelación. No hacen falta tablas nuevas.
 
 | Fase | Qué | Criterio de cierre |
 |---|---|---|
-| A | API: rol y separación de roles; rutas `/api/v1/reportes/*` e `/api/v1/historial`; OpenAPI | `npm test` y `npm run test:integracion` en verde, con los casos nuevos |
+| A ✅ 3-dic | API: rol y separación de roles; rutas `/api/v1/reportes/*` e `/api/v1/historial`; OpenAPI | `npm test` y `npm run test:integracion` en verde, con los casos nuevos |
 | B | App: pantalla de Administración (filtros, totales, barras, tablas) e historial (Administración y Recepción) | `flutter analyze` sin problemas y `flutter test` en verde; revisión del autor en local |
 | C | PDF de los cinco reportes | El autor descarga y abre los cinco PDF en local |
 | D | Producción, fuera del horario del local: API, rol en Keycloak (script), web; cuenta de la dueña y `administracion.demo` para el tribunal | Reportes con datos reales en producción; un 403 de Administración contra una ruta operativa |
@@ -129,3 +129,34 @@ rol) · `17-E` (cierre).
 |---|---|---|
 | 2026-12-02 | Plan propuesto | — |
 | 2026-12-02 | Revisión del autor, junto con los planes 15 a 20 | Aprobado con un cambio: el perfil se llama Administración (antes, Gerencia) |
+
+## 9. Evidencia
+
+**Fase A (3-dic, noche): la API.**
+
+- **Los roles, separados.** `autenticacion.js` distingue `ROLES_OPERATIVOS` (recepción y cocina)
+  del rol de consulta, `administracion`. Las nueve rutas de la operación y el canal en vivo
+  exigen un rol operativo; antes aceptaban *cualquier rol del sistema*, y ahora ese conjunto
+  incluye a Administración. El canal la rechaza con `ROL_SIN_PERMISO` y no la mete en ninguna
+  sala. Quien marca un producto agotado se toma del primer rol **operativo** del token.
+- **Siete rutas nuevas, de solo lectura** (`rutas/reportes.js`): `/reportes/pedidos`,
+  `/productos`, `/cancelaciones`, `/importes` y `/tiempos` (Administración) e `/historial` e
+  `/historial/{id}` (Administración y Recepción). Los filtros se validan antes de tocar la base
+  (`reportes/filtros.js`): periodo obligatorio en días de Bolivia, hasta 92, y nada de claves
+  desconocidas. Las consultas (`reportes/consultas.js` y `reportes/historial.js`) agrupan,
+  cuentan, suman y sacan percentiles en SQL parametrizado: R1 y R4 en un solo recorrido con
+  `GROUPING SETS`, R5 con `percentile_cont`. Qué cuenta cada uno en los bordes: **D-90**.
+- **El contrato:** las siete rutas en `docs/api/openapi.yaml`, con sus esquemas.
+- **Keycloak:** el rol y la cuenta `administracion.demo` en `realm-maxpizzapp.json` (para una
+  base nueva), y el paso 6 de `docker/keycloak/endurecer.sh` que los crea en un realm que ya
+  existe (va con la fase D, `17-4`).
+- **Las pruebas.** `npm test`: **375 de 375** (eran 332; 43 nuevas en `test/reportes.test.js` y
+  una en el canal). `npm run test:integracion`: **20 de 20** contra PostgreSQL 17.10 (eran 11;
+  9 nuevas en `test-integracion/reportes.test.js`, con siete pedidos sembrados y sus horas, y
+  dos fuera del periodo). Reportes en `docs/pruebas/reportes/api.txt` e `integracion.txt`.
+  Casos CP-44 a CP-47 en `docs/pruebas/README.md`.
+- **Las pruebas fallan cuando la regla se rompe.** Contar la mitad como pizza entera, contar como
+  demora los 15 minutos justos, contar los cancelados como vendidos, abrir la cola a
+  Administración y dejar entrar al canal a cualquier rol: cada cambio hizo fallar al menos una
+  prueba (1, 1, 1, 2 y 1). Cada archivo se restauró y su huella SHA-256 coincidió con la
+  original.

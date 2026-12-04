@@ -56,6 +56,10 @@
       {
         "name": "cocina",
         "description": "Prepara los pedidos: ve la cola en vivo y avanza el estado a en preparacion y a listo."
+      },
+      {
+        "name": "administracion",
+        "description": "Solo consulta (D-82): ve los reportes y el historial de pedidos. No registra, no cambia estados, no agota productos y no recibe la operacion en vivo."
       }
     ]
   },
@@ -136,6 +140,17 @@
       "credentials": [],
       "realmRoles": [
         "cocina"
+      ]
+    },
+    {
+      "username": "administracion.demo",
+      "firstName": "Administracion",
+      "lastName": "Demostracion",
+      "enabled": true,
+      "emailVerified": false,
+      "credentials": [],
+      "realmRoles": [
+        "administracion"
       ]
     }
   ]

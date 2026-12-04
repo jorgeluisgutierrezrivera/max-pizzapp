@@ -7,11 +7,14 @@
 // Las peticiones van por HTTP a un puerto local, como llegan las del local (D-83).
 const http = require('node:http');
 const { crearApp } = require('../../src/app');
-const { firmar, deRecepcion, deCocina, escuchar, levantarEmisor } = require('../../test/soporte/emisor');
+const {
+  firmar, deRecepcion, deCocina, deAdministracion, escuchar, levantarEmisor,
+} = require('../../test/soporte/emisor');
 const { crearPlantilla, crearBase } = require('./base');
 
 const RECEPCION = firmar(deRecepcion);
 const COCINA = firmar(deCocina);
+const ADMINISTRACION = firmar(deAdministracion);
 
 async function levantarApi(pool) {
   const emisor = await levantarEmisor();
@@ -95,4 +98,4 @@ function prepararEntorno(test) {
   };
 }
 
-module.exports = { RECEPCION, COCINA, llamar, ventaDe, prepararEntorno };
+module.exports = { RECEPCION, COCINA, ADMINISTRACION, llamar, ventaDe, prepararEntorno };

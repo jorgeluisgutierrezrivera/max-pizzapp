@@ -174,8 +174,8 @@ la integración como artefactos. También se corre a mano, desde la pestaña *Ac
 **La suite de integración** (`backend/test-integracion/`) prueba contra un **PostgreSQL de
 verdad** lo que la suite de la API solo puede simular: treinta ventas a la vez que reciben los
 números 1 a 30, la venta que falla a mitad y no deja nada, el día de Bolivia, el precio
-histórico, dos personas que tocan el mismo pedido a la vez y las restricciones del esquema.
-Monta la API real con un pool de 10 conexiones, como en producción. Cada caso trabaja en su
+histórico, dos personas que tocan el mismo pedido a la vez, las restricciones del esquema y
+los números de los cinco reportes de Administración contra un juego de datos conocido. Monta la API real con un pool de 10 conexiones, como en producción. Cada caso trabaja en su
 propia base desechable, con las migraciones de `docker/postgres/init/` aplicadas, y la borra
 al terminar; solo acepta un PostgreSQL de la misma máquina. Necesita Docker:
 
@@ -194,8 +194,8 @@ Keycloak y la API reales. Antes de la primera vez: `cd backend && npm ci` y
 `cd frontend && flutter pub get`.
 
 ```bash
-cd backend && npm test            # 332 pruebas: acceso, carta, precio, pedidos, lo agregado, la disponibilidad (cada rol lo suyo, 403 con lo ajeno), canal en vivo (con su latido y el corte al vencer el token), seguridad (cabeceras, límite de peticiones, caracteres de control, cuerpos rechazados) y el contrato OpenAPI, sin base ni Keycloak reales
-cd backend && npm run test:integracion   # 11 pruebas contra PostgreSQL 17 real: el número del día con ventas simultáneas, la venta atómica, el día de Bolivia, el precio histórico, las carreras sobre un mismo pedido y las restricciones del esquema (necesita el docker run de arriba)
+cd backend && npm test            # 375 pruebas: acceso (con el rol de solo consulta, 403 en toda la operación), carta, precio, pedidos, lo agregado, la disponibilidad (cada rol lo suyo, 403 con lo ajeno), canal en vivo (con su latido y el corte al vencer el token), seguridad (cabeceras, límite de peticiones, caracteres de control, cuerpos rechazados), los reportes y el historial (acceso, filtros y forma) y el contrato OpenAPI, sin base ni Keycloak reales
+cd backend && npm run test:integracion   # 20 pruebas contra PostgreSQL 17 real: el número del día con ventas simultáneas, la venta atómica, el día de Bolivia, el precio histórico, las carreras sobre un mismo pedido, las restricciones del esquema y los números exactos de los cinco reportes y del historial (necesita el docker run de arriba)
 cd frontend && flutter test       # 347 pruebas de la app: la venta, los pedidos, la cocina, la señal de demora, el panel Carta y lo agotado, el acceso en la web y en el APK, la sesión, el canal en vivo (cortes, rechazos y el aviso de canal caído), el aviso de sonido apagado, el timbre y la pantalla encendida del APK, el contraste de colores, la venta en tres pasos, los cuatro estados de cada vista y los anchos de 1366 y 768 px sin desplazamiento horizontal
 python pruebas/correr_sondas.py                  # las seis sondas siguientes, cada una con su reporte en docs/pruebas/reportes/
 python pruebas/identidad/probar_acceso_pkce.py   # inicio de sesión real con PKCE

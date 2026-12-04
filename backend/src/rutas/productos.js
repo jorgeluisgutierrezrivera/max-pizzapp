@@ -1,5 +1,5 @@
 const express = require('express');
-const { exigirRol, ROLES_DEL_SISTEMA } = require('../autenticacion');
+const { exigirRol, ROLES_OPERATIVOS } = require('../autenticacion');
 const { ErrorApi } = require('../errores');
 const { avisar } = require('../tiempo-real');
 
@@ -165,7 +165,7 @@ function aProducto(fila) {
 function rutasProductos({ pool, autenticar, avisos }) {
   const rutas = express.Router();
 
-  rutas.get('/productos', autenticar, exigirRol(...ROLES_DEL_SISTEMA), async (req, res) => {
+  rutas.get('/productos', autenticar, exigirRol(...ROLES_OPERATIVOS), async (req, res) => {
     const { categoria, disponible } = leerFiltros(req.query);
     const { rows } = await pool.query(SQL_CARTA, [categoria, disponible]);
     res.json({ productos: rows.map(aProducto) });
@@ -173,7 +173,7 @@ function rutasProductos({ pool, autenticar, avisos }) {
 
   // Una categoria entera (D-70). Va antes que la de un producto solo por claridad: no chocan,
   // porque esta tiene un tramo menos. Un solo aviso, con todos los que cambiaron.
-  rutas.patch('/productos/disponibilidad', autenticar, exigirRol(...ROLES_DEL_SISTEMA), async (req, res) => {
+  rutas.patch('/productos/disponibilidad', autenticar, exigirRol(...ROLES_OPERATIVOS), async (req, res) => {
     const { categoria, disponible } = leerCambioDeCategoria(req.body);
     // Lo ajeno se rechaza antes de tocar la base (D-76).
     if (!categoriasDe(req.usuario.roles).includes(categoria)) throw deOtroRol(categoria);
@@ -181,7 +181,7 @@ function rutasProductos({ pool, autenticar, avisos }) {
     const ids = rows.map((fila) => fila.id).sort((a, b) => a - b);
     res.json({ categoria, disponible, cambiados: ids });
     if (ids.length > 0) {
-      const por = req.usuario.roles[0];
+      const por = req.usuario.roles.find((r) => ROLES_OPERATIVOS.includes(r));
       avisar(() => avisos.categoriaCambiada({ categoria, disponible, ids, por }));
     }
   });
@@ -189,7 +189,7 @@ function rutasProductos({ pool, autenticar, avisos }) {
   // Se valida todo ANTES de tocar la base. Marcar lo que ya estaba igual responde 200 y no
   // avisa: no hay nada que contar, y dos personas que tocan el mismo interruptor a la vez no
   // generan avisos repetidos. El aviso sale despues de guardar (como en los pedidos).
-  rutas.patch('/productos/:id/disponibilidad', autenticar, exigirRol(...ROLES_DEL_SISTEMA), async (req, res) => {
+  rutas.patch('/productos/:id/disponibilidad', autenticar, exigirRol(...ROLES_OPERATIVOS), async (req, res) => {
     const id = leerId(req.params.id);
     const disponible = leerDisponibilidad(req.body);
     const { rows } = await pool.query(SQL_DISPONIBILIDAD, [id, disponible, categoriasDe(req.usuario.roles)]);
@@ -202,7 +202,7 @@ function rutasProductos({ pool, autenticar, avisos }) {
     res.json({ producto });
     if (rows[0].disponible_antes !== disponible) {
       const { nombre, categoria } = producto;
-      const por = req.usuario.roles[0];
+      const por = req.usuario.roles.find((r) => ROLES_OPERATIVOS.includes(r));
       avisar(() => avisos.disponibilidadCambiada({ id, nombre, categoria, disponible, por }));
     }
   });

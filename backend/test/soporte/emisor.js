@@ -24,6 +24,8 @@ function firmar(carga, { clave = privateKey, kid = KID, ...opciones } = {}) {
 const deRecepcion = { name: 'Recepcion de prueba', preferred_username: 'recepcion.demo', realm_access: { roles: ['recepcion', 'default-roles-maxpizzapp'] } };
 const deCocina = { name: 'Cocina de prueba', preferred_username: 'cocina.demo', realm_access: { roles: ['cocina'] } };
 const sinRol = { name: 'Nadie', realm_access: { roles: ['default-roles-maxpizzapp'] } };
+// El rol de solo consulta (tarjeta 17, D-82): reportes e historial, nada de la operacion.
+const deAdministracion = { name: 'Administracion de prueba', preferred_username: 'administracion.demo', realm_access: { roles: ['administracion', 'default-roles-maxpizzapp'] } };
 
 // Los puertos a los que fetch se niega a conectar ("bad ports" de la norma Fetch), de 1024
 // para arriba: ningun sistema da uno menor con listen(0). Son los 19 que rechaza Node 24.15,
@@ -72,6 +74,6 @@ async function pedir(url, token) {
 }
 
 module.exports = {
-  EMISOR, AUDIENCIA, firmar, ajena, deRecepcion, deCocina, sinRol,
+  EMISOR, AUDIENCIA, firmar, ajena, deRecepcion, deCocina, sinRol, deAdministracion,
   escuchar, levantarEmisor, levantarApp, pedir,
 };

@@ -10,7 +10,9 @@ info:
     **Autenticación.** Todas las rutas, salvo `/salud`, exigen el token de acceso que emite
     Keycloak (OpenID Connect, flujo Authorization Code con PKCE) en la cabecera
     `Authorization: Bearer <token>`. El servidor valida firma, emisor, audiencia y
-    vencimiento, y después el rol que exige cada ruta: `recepcion` o `cocina`.
+    vencimiento, y después el rol que exige cada ruta. Hay dos roles que operan pedidos,
+    `recepcion` y `cocina`, y uno de solo consulta, `administracion` (D-82): ve los reportes
+    y el historial, y recibe **403** en todas las rutas de la operación y en el canal en vivo.
 
     **Errores.** Una sola forma en toda la API:
     `{ "error": { "codigo": "...", "mensaje": "..." } }`. El `codigo` es estable y lo
@@ -49,6 +51,8 @@ tags:
   - name: Sistema
   - name: Carta
   - name: Pedidos
+  - name: Reportes
+  - name: Historial
 
 security:
   - tokenKeycloak: []
@@ -78,7 +82,7 @@ paths:
     get:
       tags: [Sistema]
       summary: Quién es el usuario del token y qué roles tiene
-      description: 'Roles: recepcion o cocina.'
+      description: 'Roles: recepcion, cocina o administracion. La app decide con esto qué pantalla abrir.'
       responses:
         '200':
           description: Datos de la sesión.
@@ -420,6 +424,199 @@ paths:
                   estadoActual: en_preparacion
         '503': { $ref: '#/components/responses/BaseNoDisponible' }
 
+  /reportes/pedidos:
+    get:
+      tags: [Reportes]
+      summary: R1 · Pedidos por día, modalidad y estado
+      description: |
+        Rol: administracion. Cuántos pedidos se registraron cada día del periodo (también los
+        días sin pedidos), el cruce modalidad × estado y los totales. Cuenta todos los
+        pedidos del periodo, cancelados incluidos.
+      parameters:
+        - $ref: '#/components/parameters/Desde'
+        - $ref: '#/components/parameters/Hasta'
+      responses:
+        '200':
+          description: El reporte, con el periodo que se usó.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReportePedidos' }
+        '400': { $ref: '#/components/responses/PeticionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '503': { $ref: '#/components/responses/BaseNoDisponible' }
+
+  /reportes/productos:
+    get:
+      tags: [Reportes]
+      summary: R2 · Productos más y menos pedidos
+      description: |
+        Rol: administracion. Unidades por producto en los pedidos no cancelados del periodo.
+        Una pizza de dos mitades cuenta media para cada sabor. Trae todos los productos de la
+        carta, también los que no se vendieron, del más pedido al menos pedido.
+      parameters:
+        - $ref: '#/components/parameters/Desde'
+        - $ref: '#/components/parameters/Hasta'
+        - name: categoria
+          in: query
+          required: false
+          description: Solo una categoría de la carta. Sin ella, todas.
+          schema: { type: string, enum: [pizza, bebida, extra] }
+      responses:
+        '200':
+          description: El reporte, con el periodo que se usó.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReporteProductos' }
+        '400': { $ref: '#/components/responses/PeticionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '503': { $ref: '#/components/responses/BaseNoDisponible' }
+
+  /reportes/cancelaciones:
+    get:
+      tags: [Reportes]
+      summary: R3 · Cancelaciones y sus motivos
+      description: |
+        Rol: administracion. Cuántos pedidos con cliente se cancelaron y qué porcentaje son
+        (la venta directa no se cancela), los motivos agrupados sin distinguir mayúsculas y la
+        lista de cancelaciones. La lista identifica cada pedido por su día y su número, nunca
+        por el cliente; trae hasta 1000.
+      parameters:
+        - $ref: '#/components/parameters/Desde'
+        - $ref: '#/components/parameters/Hasta'
+      responses:
+        '200':
+          description: El reporte, con el periodo que se usó.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReporteCancelaciones' }
+        '400': { $ref: '#/components/responses/PeticionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '503': { $ref: '#/components/responses/BaseNoDisponible' }
+
+  /reportes/importes:
+    get:
+      tags: [Reportes]
+      summary: R4 · Importes de pedidos entregados
+      description: |
+        Rol: administracion. La suma del importe registrado en los pedidos entregados (la
+        venta directa nace entregada), por día y por modalidad, con la cantidad y el promedio
+        por pedido. **No es un registro de cobros**: el sistema no registra pagos.
+      parameters:
+        - $ref: '#/components/parameters/Desde'
+        - $ref: '#/components/parameters/Hasta'
+      responses:
+        '200':
+          description: El reporte, con el periodo que se usó.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReporteImportes' }
+        '400': { $ref: '#/components/responses/PeticionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '503': { $ref: '#/components/responses/BaseNoDisponible' }
+
+  /reportes/tiempos:
+    get:
+      tags: [Reportes]
+      summary: R5 · Tiempos entre estados
+      description: |
+        Rol: administracion. Mediana y percentil 90, en segundos, de cuatro tramos: registro →
+        inicio, inicio → listo, listo → entrega y registro → entrega, sobre los pedidos con
+        cliente que pasaron por los dos extremos. Y de los que llegaron a listo, cuántos
+        tardaron más de 15 minutos desde el registro (RF-10).
+      parameters:
+        - $ref: '#/components/parameters/Desde'
+        - $ref: '#/components/parameters/Hasta'
+      responses:
+        '200':
+          description: El reporte, con el periodo que se usó.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReporteTiempos' }
+        '400': { $ref: '#/components/responses/PeticionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '503': { $ref: '#/components/responses/BaseNoDisponible' }
+
+  /historial:
+    get:
+      tags: [Historial]
+      summary: Buscar pedidos de cualquier día
+      description: |
+        Roles: administracion o recepcion. Los pedidos del periodo, del más nuevo al más viejo,
+        de a 20 por página. El celular del cliente solo lo recibe recepción.
+      parameters:
+        - $ref: '#/components/parameters/Desde'
+        - $ref: '#/components/parameters/Hasta'
+        - name: estado
+          in: query
+          required: false
+          description: Uno o varios estados, separados por coma.
+          schema: { type: string, example: 'entregado,cancelado' }
+        - name: modalidad
+          in: query
+          required: false
+          description: 'Una o varias de comer_aqui, para_llevar y venta_directa, separadas por coma.'
+          schema: { type: string, example: para_llevar }
+        - name: numero
+          in: query
+          required: false
+          description: El número del día.
+          schema: { type: integer, minimum: 1, maximum: 9999 }
+        - name: cliente
+          in: query
+          required: false
+          description: Parte del nombre del cliente, sin distinguir mayúsculas.
+          schema: { type: string, minLength: 1, maxLength: 60 }
+        - name: pagina
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 9999, default: 1 }
+      responses:
+        '200':
+          description: Una página del historial.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeHistorial' }
+        '400': { $ref: '#/components/responses/PeticionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '503': { $ref: '#/components/responses/BaseNoDisponible' }
+
+  /historial/{id}:
+    get:
+      tags: [Historial]
+      summary: Abrir un pedido del historial, con sus líneas y sus cambios de estado
+      description: 'Roles: administracion o recepcion. Misma forma que `GET /pedidos/{id}`.'
+      parameters:
+        - $ref: '#/components/parameters/IdPedido'
+      responses:
+        '200':
+          description: El pedido y quién cambió su estado, cuándo y por qué.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [pedido]
+                properties:
+                  pedido:
+                    allOf:
+                      - $ref: '#/components/schemas/Pedido'
+                      - type: object
+                        required: [historial]
+                        properties:
+                          historial:
+                            type: array
+                            items: { $ref: '#/components/schemas/CambioDelHistorial' }
+        '400': { $ref: '#/components/responses/PeticionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/PedidoNoEncontrado' }
+        '503': { $ref: '#/components/responses/BaseNoDisponible' }
+
 components:
   securitySchemes:
     tokenKeycloak:
@@ -443,6 +640,20 @@ components:
       required: true
       description: Identificador interno del pedido (no el número del día).
       schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    Desde:
+      name: desde
+      in: query
+      required: true
+      description: |
+        Primer día del periodo, incluido, en fecha de Bolivia (AAAA-MM-DD). El periodo admite
+        hasta 92 días; `desde` no puede ser posterior a `hasta`.
+      schema: { type: string, format: date, example: '2026-12-01' }
+    Hasta:
+      name: hasta
+      in: query
+      required: true
+      description: Último día del periodo, incluido, en fecha de Bolivia (AAAA-MM-DD).
+      schema: { type: string, format: date, example: '2026-12-07' }
 
   responses:
     PeticionInvalida:
@@ -748,3 +959,177 @@ components:
         usuario: { type: string }
         fechaHora: { type: string, format: date-time }
         motivo: { type: string, nullable: true }
+
+    Periodo:
+      type: object
+      required: [desde, hasta, dias]
+      description: El periodo que se usó, para que la pantalla y el PDF digan qué se consultó.
+      properties:
+        desde: { type: string, format: date }
+        hasta: { type: string, format: date }
+        dias: { type: integer, minimum: 1, maximum: 92 }
+
+    PorModalidad:
+      type: object
+      properties:
+        comer_aqui: { type: integer }
+        para_llevar: { type: integer }
+        venta_directa: { type: integer }
+
+    PorEstado:
+      type: object
+      properties:
+        pendiente: { type: integer }
+        en_preparacion: { type: integer }
+        listo: { type: integer }
+        entregado: { type: integer }
+        cancelado: { type: integer }
+
+    ReportePedidos:
+      type: object
+      required: [periodo, porDia, cruce, porModalidad, porEstado, total]
+      properties:
+        periodo: { $ref: '#/components/schemas/Periodo' }
+        porDia:
+          type: array
+          description: Cada día del periodo, también los que no tuvieron pedidos.
+          items:
+            type: object
+            properties:
+              dia: { type: string, format: date }
+              cantidad: { type: integer }
+        cruce:
+          type: array
+          items:
+            type: object
+            properties:
+              modalidad: { type: string, enum: [comer_aqui, para_llevar, venta_directa] }
+              porEstado: { $ref: '#/components/schemas/PorEstado' }
+              total: { type: integer }
+        porModalidad: { $ref: '#/components/schemas/PorModalidad' }
+        porEstado: { $ref: '#/components/schemas/PorEstado' }
+        total: { type: integer }
+
+    UnidadesDeProducto:
+      type: object
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+        categoria: { $ref: '#/components/schemas/Categoria' }
+        unidades: { type: number, description: 'Puede terminar en ,5: media pizza por cada mitad.' }
+
+    ReporteProductos:
+      type: object
+      required: [periodo, productos, masPedidos, menosPedidos, totalUnidades]
+      properties:
+        periodo: { $ref: '#/components/schemas/Periodo' }
+        categoria: { type: string, nullable: true, enum: [pizza, bebida, extra, null] }
+        productos:
+          type: array
+          description: Todos, del más pedido al menos pedido.
+          items: { $ref: '#/components/schemas/UnidadesDeProducto' }
+        masPedidos:
+          type: array
+          description: Los 10 más pedidos.
+          items: { $ref: '#/components/schemas/UnidadesDeProducto' }
+        menosPedidos:
+          type: array
+          description: Los 10 menos pedidos, del que menos al que más; los no vendidos primero.
+          items: { $ref: '#/components/schemas/UnidadesDeProducto' }
+        totalUnidades: { type: number }
+
+    ReporteCancelaciones:
+      type: object
+      required: [periodo, pedidos, cancelados, porcentaje, motivos, lista, listaCompleta]
+      properties:
+        periodo: { $ref: '#/components/schemas/Periodo' }
+        pedidos: { type: integer, description: Pedidos con cliente del periodo. }
+        cancelados: { type: integer }
+        porcentaje: { type: number, description: 'Sobre los pedidos con cliente, con un decimal.' }
+        motivos:
+          type: array
+          items:
+            type: object
+            properties:
+              motivo: { type: string }
+              cantidad: { type: integer }
+        lista:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              dia: { type: string, format: date }
+              numero: { type: integer }
+              fechaHora: { type: string, format: date-time, description: Cuándo se canceló. }
+              motivo: { type: string }
+              canceladoPor: { type: string }
+        listaCompleta: { type: boolean, description: 'Falso si había más de 1000 y la lista se cortó.' }
+
+    Importe:
+      type: object
+      properties:
+        pedidos: { type: integer }
+        importe: { type: number, description: En bolivianos. }
+        promedio: { type: number, description: Por pedido, en bolivianos. }
+
+    ReporteImportes:
+      type: object
+      required: [periodo, aclaracion, porDia, porModalidad, total]
+      properties:
+        periodo: { $ref: '#/components/schemas/Periodo' }
+        aclaracion:
+          type: string
+          example: Importe registrado de pedidos entregados; no es un registro de cobros.
+        porDia:
+          type: array
+          items:
+            allOf:
+              - type: object
+                properties:
+                  dia: { type: string, format: date }
+              - $ref: '#/components/schemas/Importe'
+        porModalidad:
+          type: object
+          properties:
+            comer_aqui: { $ref: '#/components/schemas/Importe' }
+            para_llevar: { $ref: '#/components/schemas/Importe' }
+            venta_directa: { $ref: '#/components/schemas/Importe' }
+        total: { $ref: '#/components/schemas/Importe' }
+
+    ReporteTiempos:
+      type: object
+      required: [periodo, unidad, tramos, demora]
+      properties:
+        periodo: { $ref: '#/components/schemas/Periodo' }
+        unidad: { type: string, enum: [segundos] }
+        tramos:
+          type: array
+          items:
+            type: object
+            properties:
+              tramo: { type: string, enum: [registro_inicio, inicio_listo, listo_entrega, registro_entrega] }
+              pedidos: { type: integer, description: Cuántos pedidos pasaron por los dos extremos. }
+              mediana: { type: integer, nullable: true }
+              percentil90: { type: integer, nullable: true }
+        demora:
+          type: object
+          properties:
+            umbralMinutos: { type: integer, example: 15 }
+            conListo: { type: integer }
+            demorados: { type: integer, description: 'Llegaron a listo más de 15 minutos después del registro.' }
+            porcentaje: { type: number }
+
+    PaginaDeHistorial:
+      type: object
+      required: [periodo, pedidos, pagina, porPagina, total, paginas]
+      properties:
+        periodo: { $ref: '#/components/schemas/Periodo' }
+        pedidos:
+          type: array
+          description: Del más nuevo al más viejo.
+          items: { $ref: '#/components/schemas/Pedido' }
+        pagina: { type: integer }
+        porPagina: { type: integer, example: 20 }
+        total: { type: integer }
+        paginas: { type: integer }
