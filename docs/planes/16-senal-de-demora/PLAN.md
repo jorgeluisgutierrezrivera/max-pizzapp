@@ -121,6 +121,10 @@ corrida 47032841819 de *Pruebas* sobre `04e5d52`, en verde: *App* en 88 s, *API*
   minutos se cuentan enteros, así que un pedido de 15 minutos y medio dice 15 y ya pasó el
   umbral (D-84). Las capturas, `2026-12-03-demorado-recepcion-pc.png` y
   `2026-12-03-demorado-cocina-apk.png`, van en `documento/evidencias/`, fuera del repositorio.
-  Después, el autor canceló el pedido desde recepción con el motivo «Prueba de la tarjeta 16».
+- **Y después.** A los 31 minutos, todavía pendiente, seguía marcado. A las 22:13 el autor lo
+  canceló desde recepción con el motivo «Prueba de la tarjeta 16». *Pedidos* quedó en 0, y el
+  teléfono lo sacó de la cola en vivo, con el aviso de que recepción lo canceló. Capturas
+  `2026-12-03-demorado-31min-cancelar-pc.png`, `2026-12-03-cancelado-recepcion-pc.png` y
+  `2026-12-03-cancelado-cocina-apk.png`.
 
 **El cierre:** `16-E`, este plan, el índice de planes y los casos CP-42 y CP-43 en ✅.
