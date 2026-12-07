@@ -5,7 +5,8 @@
 
 - **Tarjeta:** 17 — Reportes e historial, con el perfil Administración
 - **Incremento:** revisión del tribunal (diciembre)
-- **Estado:** En curso — fases A (la API) y B (la app) hechas el 2026-12-03 y C (el PDF) el 4; falta que el autor descargue y abra los cinco PDF en local, y sigue producción
+- **Estado:** Hecho — 2026-12-07. Fases A (la API) y B (la app) el 3-dic, C (el PDF) el 4 y D
+  (producción) del 4 al 7; revisada por el autor en producción. Cerró dentro del corte (lunes 7)
 - **Entrada al tablero:** 2026-12-02. El tribunal pidió *evaluar un perfil gerencial*, *definir
   quién administra usuarios, carta y precios*, sugirió cuatro reportes con filtros, gráficos,
   totales y PDF, y recomendó *complementar el historial consultable* y *medir tiempos entre estados*
@@ -94,8 +95,8 @@ cada cancelación. No hacen falta tablas nuevas.
 |---|---|---|
 | A ✅ 3-dic | API: rol y separación de roles; rutas `/api/v1/reportes/*` e `/api/v1/historial`; OpenAPI | `npm test` y `npm run test:integracion` en verde, con los casos nuevos |
 | B ✅ 3-dic | App: pantalla de Administración (filtros, totales, barras, tablas) e historial (Administración y Recepción) | `flutter analyze` sin problemas y `flutter test` en verde; revisión del autor en local |
-| C 🟡 4-dic | PDF de los cinco reportes | El autor descarga y abre los cinco PDF en local |
-| D | Producción, fuera del horario del local: API, rol en Keycloak (script), web; cuenta de la dueña y `administracion.demo` para el tribunal | Reportes con datos reales en producción; un 403 de Administración contra una ruta operativa |
+| C ✅ 4-dic | PDF de los cinco reportes | El autor descarga y abre los cinco PDF en local *(lo hizo en producción, el 7-dic)* |
+| D ✅ 4–7-dic | Producción, fuera del horario del local: API, rol en Keycloak (script), web; cuenta de la dueña y `administracion.demo` para el tribunal | Reportes con datos reales en producción; un 403 de Administración contra una ruta operativa |
 
 **Corte:** si al terminar el lunes 7-dic la fase D no está hecha, la tarjeta 18 (comprobante) se
 justifica en el documento en lugar de construirse. (Era el viernes 4; se movió el 4-dic, cuando
@@ -132,6 +133,7 @@ rol) · `17-E` (cierre).
 | 2026-12-02 | Revisión del autor, junto con los planes 15 a 20 | Aprobado con un cambio: el perfil se llama Administración (antes, Gerencia) |
 | 2026-12-04 | Contraste con el informe del tribunal, punto por punto | Calza; para ser literal, cada pestaña lleva como título el nombre que el tribunal dio a su reporte |
 | 2026-12-04 | Fechas oficiales: documento a más tardar el 9-dic, defensa el 15-dic | El autor mueve el corte al lunes 7 |
+| 2026-12-07 | Revisión del autor en producción | Aprobada. Un detalle de los atajos queda anotado para después de la defensa (apartado 9, *Lo que queda conocido*) |
 
 ## 9. Evidencia
 
@@ -276,3 +278,45 @@ rol) · `17-E` (cierre).
   La consola, sin errores: la política de contenido no bloqueó nada. Para no llenar la carpeta
   de descargas, el enlace se interceptó en la página y el archivo se leyó ahí; bajarlos y
   abrirlos es la revisión del autor.
+
+**Fase D (4 al 7-dic): producción.**
+
+- **La API** (vie 4-dic, ~01:50): `git pull` en el servidor, de `b66fd15` (8-oct) a `14f7968`
+  (`17-4`), y el backend reconstruido. `/api/v1/reportes/pedidos` sin token responde 401: la ruta
+  nueva está. `05_carta.sql` solo traía comentarios (tarjeta 20): la base no necesitó nada. El
+  backend corre con Node **v24.23.0**.
+- **Keycloak** (vie 4-dic, ~18:40): `scripts/endurecer-keycloak.sh` con la cuenta permanente de
+  la consola. El paso 6 dejó el rol `administracion` y la cuenta `administracion.demo` con ese
+  rol (dijo «ya estaba» en los dos), y el resumen final lo confirma: el rol entre los del realm,
+  `administracion.demo` como única cuenta con él y el rol por defecto vacío. La cuenta recibió
+  la contraseña de las cuentas de demostración, la misma que ya tiene el tribunal.
+- **La web** (vie 4-dic, 18:42): `publicar-web.sh`, versión `20261204-184221` (0.5.0+5; 104 s de
+  compilación). Desde afuera, el `main.dart.js` de producción es idéntico al compilado y trae
+  *Descargar PDF*; la web y `/api/v1/salud` responden 200. Siguen en el servidor las dos
+  versiones anteriores para volver atrás.
+- **Administración solo consulta, en producción** (lun 7-dic, ~00:45). El autor corrió desde su PC
+  una comprobación de solo lectura que entra como `administracion.demo` por el mismo flujo del
+  navegador (PKCE contra `auth.maxpizzapp.tech`) y pide cuatro rutas:
+
+  | Ruta | Esperado | Obtenido |
+  |---|---|---|
+  | `GET /reportes/pedidos?desde=2026-10-01&hasta=2026-12-04` | 200 | 200 |
+  | `GET /historial?desde=2026-10-01&hasta=2026-12-04` | 200 | 200 |
+  | `GET /pedidos` | 403 | 403 |
+  | `GET /productos` | 403 | 403 |
+
+  No creó ni cambió nada.
+- **La revisión del autor en producción** (lun 7-dic): con `administracion.demo`, las seis
+  pestañas con el periodo del 01/10 al 04/12/2026 (los pocos pedidos de prueba que tiene
+  producción: el local adopta el sistema después de la defensa, D-89) y un PDF descargado y
+  abierto; con `recepcion.demo`, el botón *Historial* en *Pedidos*. Todo bien.
+- **La cuenta de la dueña:** creada por el autor en la consola, con el rol `administracion` y
+  nada más, y una contraseña temporal que ella cambia al entrar. Su nombre no va al
+  repositorio.
+
+**Lo que queda conocido.** Cuando dos atajos dan el mismo periodo, el selector resalta el
+primero de la lista, no el que se tocó: el día 1 de cada mes, *Este mes* es lo mismo que *Hoy*,
+y el día 7, lo mismo que *Últimos 7 días*. Los números son los correctos, y la línea de abajo
+(«Del 01/12/2026 al 07/12/2026 · 7 días») dice el periodo exacto; solo confunde el chip marcado.
+Lo encontró el autor el 7-dic. El arreglo (que la pantalla recuerde el atajo tocado) queda para
+después de la defensa.

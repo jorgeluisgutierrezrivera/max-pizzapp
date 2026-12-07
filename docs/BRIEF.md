@@ -46,12 +46,19 @@ Regla del módulo: **máximo 2 roles diferenciados**. Decisión:
 |---|---|---|---|
 | **Recepción** | **Must** | Crea pedidos desde la carta, ve el estado en vivo, cancela mientras está pendiente, marca entregado, marca una bebida agotada o disponible (RF-13) | Tablet / PC |
 | **Cocina** | **Must** | Ve los pedidos entrantes en vivo (orden de llegada), avanza estado, marca "listo", marca una pizza o un extra agotado o disponible (RF-13) | Tablet / monitor |
+| **Administración** *(solo consulta, desde dic-2026)* | — | Ve los cinco reportes (con filtros, gráficos, totales y PDF) y el historial de pedidos. No registra, no cambia estados, no agota productos, no entra al canal en vivo | PC (web) |
 
-El sistema tiene **exactamente dos roles**: Recepción y Cocina. El rol de administrador
-—gestión de la carta e historial del día— queda **declarado fuera de alcance** y pasa a
-trabajo futuro: sería un tercer rol diferenciado, por encima del máximo que admite el
-módulo. Lo único que de verdad hacía falta de ese rol, que un producto agotado deje de
-ofrecerse, lo resuelven los dos roles existentes con RF-13 (tarjeta 08).
+El sistema tiene **exactamente dos roles que operan**: Recepción y Cocina. El rol de
+administrador —gestión de la carta, de las cuentas y de los precios— queda **declarado fuera
+de alcance** y pasa a trabajo futuro: sería un tercer rol diferenciado, por encima del máximo
+que admite el módulo. Lo único que de verdad hacía falta de ese rol, que un producto agotado
+deje de ofrecerse, lo resuelven los dos roles existentes con RF-13 (tarjeta 08).
+
+**Administración no es ese rol (D-82).** A pedido del tribunal (diciembre de 2026) se agregó un
+perfil **de solo consulta** para la dueña: reportes e historial, tarjeta 17. No opera: toda ruta
+de la operación exige un rol operativo (`ROLES_OPERATIVOS`) y a Administración le responde 403.
+Las cuentas, la carta y los precios siguen a cargo del soporte técnico (consola de Keycloak y el
+archivo versionado de la carta).
 
 **Autorización siempre en el servidor**, no solo en la interfaz. La identidad y las
 credenciales las gestiona **Keycloak** (nunca hay tabla propia de usuarios).

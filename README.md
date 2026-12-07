@@ -59,8 +59,13 @@ recepción muestra *"No quedan pizzas: las repone cocina"* y deja de ofrecer *Ag
 las bebidas se siguen vendiendo. *Reponer todas* las vuelve a ofrecer. El sistema no cuenta
 existencias: eso es control de inventario, fuera de alcance.
 
-El sistema tiene **dos roles**. La administración de la carta y el historial quedan fuera
-de alcance y se recogen como trabajo futuro.
+El sistema tiene **dos roles que operan**, Recepción y Cocina, y desde la revisión del
+tribunal un perfil **de solo consulta**, **Administración** (D-82, tarjeta 17): la dueña ve
+cinco reportes con filtros, gráficos, totales y PDF, y el historial de pedidos; no registra, no
+cambia estados, no agota productos y no recibe la operación en vivo (la API le responde 403).
+Recepción también consulta el historial, desde *Pedidos*. Las cuentas, la carta y los precios no
+se editan desde la app: los lleva el soporte técnico, en la consola de Keycloak y en el archivo
+versionado de la carta. Editarlos desde la app queda como trabajo futuro.
 
 ### Credenciales de prueba
 
@@ -68,6 +73,7 @@ de alcance y se recogen como trabajo futuro.
 |---|---|---|
 | Recepción | `recepcion.demo` | Se entrega a la coordinación por canal privado |
 | Cocina | `cocina.demo` | Se entrega a la coordinación por canal privado |
+| Administración (solo consulta) | `administracion.demo` | La misma de las otras dos |
 
 Las contraseñas **no están en este repositorio**: se asignan en cada entorno desde su `.env`
 (`KEYCLOAK_DEMO_PASSWORD`), como explica `docker/keycloak/README.md`.
