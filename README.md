@@ -840,7 +840,8 @@ Pide la contraseña de las cuentas con que se va a entrar, sin mostrarla, y mide
 
 | Fecha | Respaldo | Filas restauradas | Inicio de sesión y pedido | Tiempo |
 |---|---|---|---|---|
-| 07-12-2026 (fase A) | El de la instalación local, sacado con `respaldar.sh` (76 KB y 252 KB) | Las de la base local; Keycloak con 3 cuentas en `maxpizzapp` | `recepcion.demo` y `cocina.demo` entraron; pedido n.º 1 del día, 201; Cocina lo vio y lo empezó: 6 de 6 | 98 s de la base vacía al pedido en Cocina |
+| 07-12-2026, local | El de la instalación local, sacado con `respaldar.sh` (76 KB y 252 KB) | Las de la base local; Keycloak con 3 cuentas en `maxpizzapp` | `recepcion.demo` y `cocina.demo` entraron; pedido n.º 1 del día, 201; Cocina lo vio y lo empezó: 6 de 6 | 98 s de la base vacía al pedido en Cocina |
+| 07-12-2026, producción | El de producción de las 20:47 UTC (16:47 en Bolivia), traído con `traer-respaldos.sh` con huellas iguales (76 KB y 252 KB) | 25 productos, 33 clientes, 628 pedidos, 1054 líneas y 1803 cambios de estado (pedidos y cambios, los mismos que producción en ese momento); Keycloak con 5 cuentas en `maxpizzapp` | `recepcion.demo` entró y registró el pedido n.º 1 del día (Carnívora, Bs 60), 201; `cocina.demo` lo vio y lo empezó: 6 de 6 | 90 s de la base vacía al pedido en Cocina |
 
 **El primer ensayo, el 12 de octubre de 2026** (a mano, solo las bases y la API, sin inicio de
 sesión ni pedido), con los respaldos de las 10:49 de ese día (72 KB y 259 KB):

@@ -5,8 +5,8 @@
 
 - **Tarjeta:** 19 — Respaldos automáticos y restauración completa
 - **Incremento:** revisión del tribunal (diciembre)
-- **Estado:** En curso — fase A hecha (7-dic, en local); faltan B (el servidor) y C (el ensayo con
-  el respaldo de producción). Versión liviana (D-91)
+- **Estado:** En curso — fases A y C hechas (7-dic); B instalada en el servidor, espera sus dos
+  corridas automáticas (mar 8 y mié 9). Versión liviana (D-91)
 - **Entrada al tablero:** 2026-12-02. El tribunal pidió *automatizar respaldos de negocio y
   Keycloak* y *completar la prueba de restauración con inicio de sesión y creación de pedidos*
 - **Autor:** Jorge Luis Gutierrez Rivera — UAJMS
@@ -64,7 +64,7 @@ respondiendo), pero **no probó el inicio de sesión ni la creación de un pedid
 |---|---|---|---|
 | A | Scripts (`respaldar.sh`, copia, ensayo) probados en local | Un respaldo y una restauración completa en local, con pedido creado | ✅ 7-dic |
 | B | Servidor: el autor instala la tarea programada | Dos corridas automáticas en el registro, archivos verificados | ⏳ |
-| C | Ensayo con el respaldo real de producción en la laptop | Inicio de sesión + pedido creado + tiempo medido; todo borrado al final | ⏳ |
+| C | Ensayo con el respaldo real de producción en la laptop | Inicio de sesión + pedido creado + tiempo medido; todo borrado al final | ✅ 7-dic |
 
 ## 5. Commits previstos
 
@@ -102,4 +102,27 @@ y C) · `19-E` (cierre).
 - **El camino de falla del ensayo:** con una contraseña equivocada, la prueba se detuvo en
   *el acceso no se completo: credenciales rechazadas*, el script terminó con código 1 y borró
   el ensayo igual (ningún contenedor quedó en pie).
+
+### Fase B — el servidor, 7-dic
+
+- 16:47: `git pull` (de `14f7968` a `19e73f6`); los seis respaldos hechos a mano antes de la
+  tarjeta (25-sep a 12-oct) se apartaron en `/opt/respaldos/manuales/`, fuera del alcance de la
+  rotación; primera corrida a mano: `OK maxpizzapp-2026-12-07-2047.dump=76K
+  keycloak-2026-12-07-2047.dump=252K borrados=0 conservados=2`. Tarea instalada en
+  `/etc/cron.d/maxpizzapp-respaldos`; zona horaria `Etc/UTC`; cron `active`. Producción en ese
+  momento: 628 pedidos y 1803 cambios de estado. Falta: las dos corridas automáticas (mar 8 y
+  mié 9, 08:00 UTC).
+
+### Fase C — el ensayo con el respaldo de producción, 7-dic
+
+- 16:49: `traer-respaldos.sh` trajo el par `2026-12-07-2047` a la laptop del autor
+  (`~/respaldos-maxpizzapp`, fuera del repositorio); la huella SHA-256 de cada archivo, igual a
+  la del servidor.
+- `ensayar-restauracion.sh` con ese par: filas restauradas 25 productos, 33 clientes,
+  **628 pedidos**, 1054 líneas y **1803 cambios de estado** (pedidos y cambios, los mismos que
+  tenía producción en ese momento); Keycloak con el realm `maxpizzapp` y sus 5 cuentas. Keycloak y
+  la API sanos a los 65 s. `recepcion.demo` entró por la página de Keycloak con PKCE (9,0 s), vio
+  15 pizzas y registró el pedido n.º 1 del día (Carnívora, Bs 60; 201); `cocina.demo` lo vio en su
+  cola y lo empezó (200): **6 de 6 en 90 s** de la base vacía al pedido en Cocina. Al terminar no
+  quedó ningún contenedor, volumen ni red del ensayo.
 
