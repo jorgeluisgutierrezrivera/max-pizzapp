@@ -1,0 +1,98 @@
+# ==========================================================
+# Max Pizzapp - ENSAYO DE RESTAURACION (tarjeta 19)
+#
+# No se usa a mano: lo levanta y lo borra scripts/ensayar-restauracion.sh.
+#
+# Levanta el sistema que atiende (base, Keycloak y API) a partir de los
+# dos respaldos, en una maquina que NO es produccion. Por eso:
+#   - proyecto propio (maxpizzapp-ensayo) y SIN container_name: no choca
+#     con una instalacion local de Max Pizzapp en la misma maquina;
+#   - puertos propios, solo en 127.0.0.1: Keycloak en 8183, la API en 3013;
+#   - la base NO monta postgres/init: arranca vacia y se llena con el
+#     respaldo, no con el esquema del repositorio;
+#   - Keycloak NO importa el realm del repositorio: el realm, las cuentas,
+#     las contrasenas cifradas y las llaves salen del respaldo. Tampoco
+#     corre endurecer.sh, que cambiaria las contrasenas de demostracion.
+#
+# La contrasena de la base la genera el script en cada ensayo y no se
+# guarda en ningun archivo.
+# ==========================================================
+
+name: maxpizzapp-ensayo
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ensayo
+      POSTGRES_PASSWORD: ${ENSAYO_BD_CLAVE:?la genera ensayar-restauracion.sh}
+      POSTGRES_DB: maxpizzapp
+    volumes:
+      - datos:/var/lib/postgresql/data
+    networks:
+      - ensayo
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ensayo -d maxpizzapp"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # start-dev porque no hay HTTPS ni dominio: el emisor de los tokens es
+  # http://localhost:8183, el mismo que la API espera (KEYCLOAK_ISSUER).
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.7
+    command: ["start-dev"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: ensayo
+      KC_DB_PASSWORD: ${ENSAYO_BD_CLAVE:?la genera ensayar-restauracion.sh}
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:${ENSAYO_KEYCLOAK_PORT:-8183}:8080"
+    volumes:
+      # El realm restaurado pide el tema de la pagina de acceso (D-77).
+      - ./keycloak/tema/maxpizzapp:/opt/keycloak/themes/maxpizzapp:ro
+    networks:
+      - ensayo
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", 'exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e "GET /health/ready HTTP/1.1\r\nhost: localhost\r\nConnection: close\r\n\r\n" >&3 && cat <&3 | grep -q "UP"']
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 30s
+
+  backend:
+    build: ../backend
+    environment:
+      POSTGRES_DB: maxpizzapp
+      POSTGRES_USER: ensayo
+      POSTGRES_PASSWORD: ${ENSAYO_BD_CLAVE:?la genera ensayar-restauracion.sh}
+      KEYCLOAK_REALM: maxpizzapp
+      KEYCLOAK_CLIENT_ID: backend-api
+      KEYCLOAK_ISSUER: http://localhost:${ENSAYO_KEYCLOAK_PORT:-8183}/realms/maxpizzapp
+      KEYCLOAK_INTERNAL_URL: http://keycloak:8080
+    ports:
+      - "127.0.0.1:${ENSAYO_API_PORT:-3013}:3000"
+    networks:
+      - ensayo
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/salud').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+networks:
+  ensayo:
+
+volumes:
+  datos:

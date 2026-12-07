@@ -5,7 +5,8 @@
 
 - **Tarjeta:** 19 — Respaldos automáticos y restauración completa
 - **Incremento:** revisión del tribunal (diciembre)
-- **Estado:** Aprobado — 2026-12-02
+- **Estado:** En curso — fase A hecha (7-dic, en local); faltan B (el servidor) y C (el ensayo con
+  el respaldo de producción). Versión liviana (D-91)
 - **Entrada al tablero:** 2026-12-02. El tribunal pidió *automatizar respaldos de negocio y
   Keycloak* y *completar la prueba de restauración con inicio de sesión y creación de pedidos*
 - **Autor:** Jorge Luis Gutierrez Rivera — UAJMS
@@ -59,16 +60,17 @@ respondiendo), pero **no probó el inicio de sesión ni la creación de un pedid
 
 ## 4. Fases
 
-| Fase | Qué | Criterio de cierre |
-|---|---|---|
-| A | Scripts (`respaldar.sh`, copia, ensayo) probados en local | Un respaldo y una restauración completa en local, con pedido creado |
-| B | Servidor: el autor instala la tarea programada | Dos corridas automáticas en el registro, archivos verificados |
-| C | Ensayo con el respaldo real de producción en la laptop | Inicio de sesión + pedido creado + tiempo medido; todo borrado al final |
+| Fase | Qué | Criterio de cierre | Estado |
+|---|---|---|---|
+| A | Scripts (`respaldar.sh`, copia, ensayo) probados en local | Un respaldo y una restauración completa en local, con pedido creado | ✅ 7-dic |
+| B | Servidor: el autor instala la tarea programada | Dos corridas automáticas en el registro, archivos verificados | ⏳ |
+| C | Ensayo con el respaldo real de producción en la laptop | Inicio de sesión + pedido creado + tiempo medido; todo borrado al final | ⏳ |
 
 ## 5. Commits previstos
 
-`19-P` (este plan) · `19-1` (scripts) · `19-2` (README y tabla de casos con el resultado del
-ensayo) · `19-E` (cierre).
+`19-P` (este plan) · `19-1` (scripts, el Compose del ensayo, la prueba de restauración, el README
+paso 8 y los casos CP-51 a CP-55 con la fase A) · `19-2` (README y tabla de casos con las fases B
+y C) · `19-E` (cierre).
 
 ## 6. Revisiones
 
@@ -76,3 +78,28 @@ ensayo) · `19-E` (cierre).
 |---|---|---|
 | 2026-12-02 | Plan propuesto | — |
 | 2026-12-02 | Revisión del autor, junto con los planes 15 a 20 | Aprobado |
+| 2026-12-07 | D-91: la 19 va en **versión liviana**, primero el documento | La copia fuera del servidor es `traer-respaldos.sh`, que se corre a mano al menos una vez por semana, **sin** programarla en el Programador de tareas de Windows; el límite se declara |
+| 2026-12-07 | La verificación, al construirla | El plan decía `pg_restore --list`; se cambió a **leer el archivo entero** (`pg_restore -f /dev/null`), porque `--list` solo lee el índice y dio por bueno un respaldo cortado a la mitad (CP-51) |
+| 2026-12-07 | El ensayo, al construirlo | Levanta base, Keycloak y API, **sin la web**: la web no sale de los respaldos (la publica `publicar-web.sh` desde el repositorio) y el inicio de sesión pasa por la página de Keycloak, la misma que ve el navegador. Compose propio (`docker-compose.ensayo.yml`) sin `container_name`, para no chocar con una instalación local |
+
+## 7. Evidencia
+
+### Fase A — en local, 7-dic
+
+- **`respaldar.sh`** contra la base de la instalación local (`MSYS_NO_PATHCONV=1` en Git Bash; en
+  el servidor no hace falta): dos archivos verificados, 76 KB y 252 KB, y la línea
+  `OK … borrados=4 conservados=7` en el registro. La rotación, con archivos falsos de 5, ~20 y ~40
+  días: borró el miércoles de hace 20 días y el domingo de hace 40 (dos pares); conservó el de
+  hace 5, el domingo de hace 20 y un archivo con otro nombre. Con un contenedor que no existe:
+  `ERROR en: pg_dump de maxpizzapp`, código 1 y ningún `.parcial`. Un respaldo cortado a los
+  40 000 bytes: `pg_restore --list` respondió 0 y la lectura entera, 1 (*could not read from
+  input file: end of file*).
+- **`ensayar-restauracion.sh`** con esos dos respaldos: base vacía → dos bases restauradas
+  (17 s) → Keycloak y API sanos (71 s) → `recepcion.demo` y `cocina.demo` entraron por la
+  página de Keycloak con PKCE, pedido n.º 1 del día (201), Cocina lo vio en su cola y lo empezó
+  (200): **6 de 6 en 98 s**. Después no quedó ningún contenedor, volumen ni red del ensayo, y la
+  instalación local siguió en pie.
+- **El camino de falla del ensayo:** con una contraseña equivocada, la prueba se detuvo en
+  *el acceso no se completo: credenciales rechazadas*, el script terminó con código 1 y borró
+  el ensayo igual (ningún contenedor quedó en pie).
+

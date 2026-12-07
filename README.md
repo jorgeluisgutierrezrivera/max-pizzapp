@@ -237,7 +237,7 @@ max-pizzapp/
 ├── frontend/     App Flutter: la web (lib/main.dart) y el APK de cocina (lib/main_cocina.dart, android/)
 ├── docker/       Compose, Postgres (init SQL), Keycloak (realm), Caddy
 ├── pruebas/      Pruebas de extremo a extremo contra Keycloak y la API reales
-├── scripts/      Instalar en un paso, publicar la app, compilar el APK, endurecer Keycloak, preparar las fotos y dibujar las bebidas
+├── scripts/      Instalar en un paso, publicar la app, compilar el APK, endurecer Keycloak, respaldar y ensayar la restauración, preparar las fotos y dibujar las bebidas
 ├── .github/      La integración continua: las tres suites y la instalación desde cero en cada push (GitHub Actions)
 ├── instalar.cmd  La instalación local en un paso, en Windows (doble clic)
 └── docs/         Documentación técnica: BRIEF de desarrollo, planes de trabajo, el
@@ -769,69 +769,81 @@ En el mismo PostgreSQL hay **dos bases**, y se respaldan las dos:
 - `keycloak`: los usuarios, los roles, las contraseñas cifradas y las llaves que firman los
   tokens. Sin esta, una restauración devuelve los pedidos, pero nadie puede entrar.
 
-**Respaldar**, en el servidor. `pg_dump` solo lee: el sistema sigue atendiendo mientras corre.
+**El respaldo diario es automático** ([`scripts/respaldar.sh`](scripts/respaldar.sh), tarjeta 19).
+Cada madrugada, a las 04:00 de Bolivia, el servidor:
+
+1. saca las dos bases con `pg_dump -Fc` (solo lee: el sistema sigue atendiendo);
+2. **verifica cada archivo leyéndolo entero** con `pg_restore`, sin restaurarlo en ningún lado.
+   No alcanza con `pg_restore --list`: ese solo lee el índice del principio y da por bueno un
+   respaldo cortado a la mitad (se probó: el cortado pasa con `--list` y falla al leerlo
+   entero);
+3. recién verificados, los deja en `/opt/respaldos/` como `maxpizzapp-AAAA-MM-DD-HHMM.dump` y
+   `keycloak-AAAA-MM-DD-HHMM.dump` (hora UTC). Solo los puede leer `root`;
+4. rota: conserva todos los de los últimos 14 días y, hasta los 35, los del domingo. Si el
+   respaldo del día falló, no borra nada;
+5. deja una línea por corrida en `/opt/respaldos/respaldos.log`: `OK` con los tamaños, o
+   `ERROR en:` y el paso que falló.
+
+Se instala **una vez**, en el servidor:
 
 ```bash
-mkdir -p /opt/respaldos
-F=$(date +%F-%H%M)
-docker exec maxpizzapp-bd sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > /opt/respaldos/maxpizzapp-$F.dump
-docker exec maxpizzapp-bd sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d keycloak' > /opt/respaldos/keycloak-$F.dump
-ls -lh /opt/respaldos
+cd /opt/maxpizzapp
+bash scripts/respaldar.sh
+install -m 644 scripts/maxpizzapp-respaldos.cron /etc/cron.d/maxpizzapp-respaldos
+timedatectl | grep 'Time zone'
 ```
 
-Las comillas simples hacen que `$POSTGRES_USER` y `$POSTGRES_DB` se lean **dentro** del
-contenedor: la contraseña no aparece en el comando. `-Fc` es el formato propio de PostgreSQL,
-comprimido, que se restaura con `pg_restore`. La hora del nombre es la del servidor (UTC).
+La corrida a mano crea la carpeta y comprueba que todo anda; la tarea de
+[`scripts/maxpizzapp-respaldos.cron`](scripts/maxpizzapp-respaldos.cron) la repite a las 08:00
+del servidor, que tiene que estar en UTC (eso dice `timedatectl`). Al día siguiente,
+`tail -3 /opt/respaldos/respaldos.log` tiene que mostrar la línea `OK` de las 08:00. Antes de
+una migración (paso 7) se corre `bash scripts/respaldar.sh` a mano, igual que la primera vez.
 
-Después, una copia **fuera del servidor**: un respaldo que vive solo ahí se pierde con él. Desde
-la computadora del responsable, a una carpeta fuera del repositorio (en Git Bash, las rutas de
-Windows se escriben `/c/Users/...`):
+**Una copia fuera del servidor**: un respaldo que vive solo ahí se pierde con él. Desde la
+computadora del responsable, en Git Bash, con el mismo acceso por llave SSH de siempre (D-87):
 
 ```bash
-scp "root@IP-DEL-SERVIDOR:/opt/respaldos/*-AAAA-MM-DD-*.dump" CARPETA-LOCAL/
+bash scripts/traer-respaldos.sh root@IP-DEL-SERVIDOR
 ```
 
-El de Keycloak contiene las llaves del sistema y las contraseñas cifradas: no se comparte ni
-se sube a ningún lado.
+Trae el último par a `~/respaldos-maxpizzapp` (o a la carpeta que se le pase como segundo
+argumento, siempre fuera del repositorio) y compara la huella SHA-256 de cada archivo con la del
+servidor. Hay que correrlo al menos una vez por semana: la copia de afuera depende de que esa
+computadora se use. El de Keycloak contiene las llaves del sistema y las contraseñas cifradas:
+no se comparte ni se sube a ningún lado.
 
-**Restaurar, en un entorno aislado.** Así se comprueba que un respaldo sirve, sin tocar
-producción: un PostgreSQL 17 desechable, la misma versión mayor que el servidor, sin puertos
-abiertos. Con los dos `.dump` en la carpeta actual:
+**Restaurar: el ensayo completo.** Un respaldo sirve si de él vuelve a salir un sistema que
+atiende. [`scripts/ensayar-restauracion.sh`](scripts/ensayar-restauracion.sh) lo comprueba **en
+una máquina que no es producción** (nunca en el servidor), con Docker, Python 3 y los puertos
+8183 y 3013 libres:
 
 ```bash
-docker network create ensayo-restauracion
-docker run -d --name ensayo-bd --network ensayo-restauracion -e POSTGRES_USER=ensayo -e POSTGRES_PASSWORD="$(openssl rand -hex 16)" -e POSTGRES_DB=maxpizzapp postgres:17-alpine
-docker exec ensayo-bd sh -c 'until pg_isready -h 127.0.0.1 -U ensayo -q; do sleep 1; done'
-docker cp maxpizzapp-AAAA-MM-DD-HHMM.dump ensayo-bd:/tmp/negocio.dump
-docker cp keycloak-AAAA-MM-DD-HHMM.dump ensayo-bd:/tmp/keycloak.dump
-docker exec ensayo-bd createdb -U ensayo keycloak
-docker exec ensayo-bd pg_restore -U ensayo -d maxpizzapp --no-owner --no-privileges --exit-on-error /tmp/negocio.dump
-docker exec ensayo-bd pg_restore -U ensayo -d keycloak --no-owner --no-privileges --exit-on-error /tmp/keycloak.dump
+bash scripts/ensayar-restauracion.sh ~/respaldos-maxpizzapp/maxpizzapp-AAAA-MM-DD-HHMM.dump ~/respaldos-maxpizzapp/keycloak-AAAA-MM-DD-HHMM.dump
 ```
 
-`--no-owner` y `--no-privileges` hacen que todo quede a nombre del usuario que restaura, y no
-del de producción, que acá no existe. `--exit-on-error` corta en el primer error, en lugar
-de dejar una base a medias que parezca buena. En Git Bash, antes de `docker cp`, un
-`export MSYS_NO_PATHCONV=1`: si no, Git Bash cambia las rutas `/tmp/...`, y `docker.exe`, que es
-un programa de Windows, no entiende las `/c/...` (ahí van como `C:/...`).
+Pide la contraseña de las cuentas con que se va a entrar, sin mostrarla, y mide el tiempo:
 
-Después se cuentan las filas de las dos bases y se comparan con las de producción, contadas
-al sacar el respaldo:
+1. levanta un PostgreSQL 17 vacío en un proyecto de Docker aparte
+   ([`docker/docker-compose.ensayo.yml`](docker/docker-compose.ensayo.yml)), que no choca con
+   ninguna instalación local;
+2. restaura las dos bases con `pg_restore --no-owner --no-privileges --exit-on-error` y cuenta
+   sus filas, para compararlas con las de producción;
+3. levanta Keycloak y la API **sobre lo restaurado**: el realm, las cuentas y las llaves salen
+   del respaldo, no del repositorio;
+4. [`pruebas/restauracion/probar_restauracion.py`](pruebas/restauracion/probar_restauracion.py):
+   Recepción **inicia sesión** con una cuenta del respaldo (pantalla de Keycloak, código y PKCE,
+   como el navegador) y **registra un pedido**; Cocina inicia sesión, lo ve en su cola y lo
+   empieza;
+5. borra todo lo del ensayo, salga bien o mal (con `CONSERVAR=1`, lo deja en pie para mirarlo).
 
-```bash
-docker exec ensayo-bd psql -U ensayo -d maxpizzapp -c "select (select count(*) from producto) productos, (select count(*) from cliente) clientes, (select count(*) from pedido) pedidos, (select count(*) from detalle_pedido) lineas, (select count(*) from historial_estado) historial"
-docker exec ensayo-bd psql -U ensayo -d keycloak -c "select count(*) usuarios from user_entity"
-```
+**Ensayos completos:**
 
-Y al final se borra todo:
+| Fecha | Respaldo | Filas restauradas | Inicio de sesión y pedido | Tiempo |
+|---|---|---|---|---|
+| 07-12-2026 (fase A) | El de la instalación local, sacado con `respaldar.sh` (76 KB y 252 KB) | Las de la base local; Keycloak con 3 cuentas en `maxpizzapp` | `recepcion.demo` y `cocina.demo` entraron; pedido n.º 1 del día, 201; Cocina lo vio y lo empezó: 6 de 6 | 98 s de la base vacía al pedido en Cocina |
 
-```bash
-docker rm -f ensayo-bd
-docker network rm ensayo-restauracion
-```
-
-**Ensayado el 12 de octubre de 2026** con los respaldos de las 10:49 de ese día (72 KB y
-259 KB):
+**El primer ensayo, el 12 de octubre de 2026** (a mano, solo las bases y la API, sin inicio de
+sesión ni pedido), con los respaldos de las 10:49 de ese día (72 KB y 259 KB):
 
 | Comprobación | Resultado |
 |---|---|
@@ -845,10 +857,11 @@ docker network rm ensayo-restauracion
 
 Todo el ensayo, de la base vacía a la API respondiendo, tomó 71 segundos.
 
-**Lo que no se ensayó:** restaurar sobre un servidor de producción nuevo. El camino sería
-instalar el sistema con los pasos 1 a 4, detener `backend` y `keycloak`, restaurar las dos
-bases con los mismos `pg_restore` como `$POSTGRES_USER` y volver a levantar todo. Los
-respaldos todavía se sacan a mano: programarlos es trabajo pendiente.
+**Lo que no se ensayó:** restaurar sobre un servidor de producción nuevo, con su DNS y sus
+certificados. El camino sería instalar el sistema con los pasos 1 a 4, detener `backend` y
+`keycloak`, restaurar las dos bases con los mismos `pg_restore` como `$POSTGRES_USER`
+(después de vaciarlas) y volver a levantar todo; el ensayo completo prueba que los dos archivos
+alcanzan para eso.
 
 ## Licencia
 

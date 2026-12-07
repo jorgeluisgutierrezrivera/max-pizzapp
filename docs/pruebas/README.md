@@ -83,7 +83,8 @@ dos teléfonos (8-oct).
 
 Camino feliz y error de cada requisito *Must* (RF-01 a RF-07), los casos de seguridad, los
 requisitos no funcionales, RF-13 (la disponibilidad de los productos), la integridad de los
-datos en PostgreSQL real y RF-10 (la señal de demora). **Obtenido** es lo que
+datos en PostgreSQL real, RF-10 (la señal de demora), los reportes y el historial, y los
+respaldos y la restauración. **Obtenido** es lo que
 dio la última corrida; **Evidencia**, dónde verlo: un reporte de esta carpeta, una prueba
 automática por su nombre, un commit o una captura. **Estado:** ✅ aprobado; 🟡 parcial, con
 lo que le falta dicho en la fila.
@@ -230,3 +231,18 @@ En el PDF, lo mismo: quitar *Generado por* del encabezado, poner otro autor en e
 tomar la hora de impresión de otro reloj, callar el error, escribir una flecha que la letra no
 tiene, no llevar la categoría al PDF y quitar el total de la tabla por día hicieron fallar
 1, 1, 1, 1, 1, 3 y 1 pruebas; los archivos volvieron idénticos.
+
+### Los respaldos y la restauración (tarjeta 19)
+
+Lo que pidió el tribunal: *automatizar respaldos de negocio y Keycloak* y *completar la prueba
+de restauración con inicio de sesión y creación de pedidos*. Los scripts y cómo se usan, en el
+README, paso 8. La fase A se probó en local, con la base de la instalación de prueba; las
+filas 🟡 esperan el servidor (fase B) y el respaldo de producción (fase C).
+
+| ID | Qué | Escenario | Esperado | Obtenido | Estado | Evidencia |
+|---|---|---|---|---|---|---|
+| CP-51 | El respaldo, verificado | `respaldar.sh` contra la base; aparte, un respaldo cortado a la mitad | Las dos bases en dos `.dump` con fecha y hora, leídos enteros antes de darlos por buenos; una línea `OK` en el registro. El cortado, rechazado | 76 KB y 252 KB, `OK` en `respaldos.log`. El cortado a los 40 000 bytes: `pg_restore --list` lo dio por bueno (0); leerlo entero, como hace el script, lo rechazó (1, *end of file*) | ✅ | `scripts/respaldar.sh`; PLAN 19, evidencia de la fase A |
+| CP-52 | La rotación | Archivos de 5 días, de unos 20 (miércoles y domingo) y de unos 40 (domingo), y uno con otro nombre | Quedan los de los últimos 14 días y, hasta los 35, los del domingo; lo ajeno no se toca | Se borraron el miércoles de 20 días y el domingo de 40 (dos pares); quedaron el de 5 días, el domingo de 20 y el ajeno | ✅ | ídem |
+| CP-53 | Un respaldo que falla | El contenedor de la base no existe | `ERROR en:` con el paso en el registro, código distinto de 0, ningún archivo a medias, nada borrado | `ERROR en: pg_dump de maxpizzapp`, código 1, ningún `.parcial` | ✅ | ídem |
+| CP-54 | La tarea diaria, en el servidor | `/etc/cron.d/maxpizzapp-respaldos`, a las 08:00 UTC (04:00 de Bolivia) | Dos corridas automáticas con su línea `OK` y sus archivos | Pendiente (fase B) | 🟡 | — |
+| CP-55 | La restauración completa | `ensayar-restauracion.sh` con los dos respaldos, en una máquina que no es producción | Base, Keycloak y API levantados sobre lo restaurado; Recepción inicia sesión con una cuenta del respaldo y registra un pedido; Cocina lo ve y lo empieza; tiempo medido; nada del ensayo queda en pie | En local: 6 de 6, pedido n.º 1 del día, **98 s** de la base vacía al pedido en Cocina; no quedó ningún contenedor, volumen ni red. Con una contraseña equivocada: *credenciales rechazadas*, código 1 y el ensayo borrado igual. Con el respaldo de producción: pendiente (fase C) | 🟡 | `pruebas/restauracion/probar_restauracion.py`; README, paso 8 |

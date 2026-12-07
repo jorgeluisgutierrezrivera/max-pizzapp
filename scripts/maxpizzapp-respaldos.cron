@@ -1,0 +1,15 @@
+# Max Pizzapp - respaldo diario de las dos bases (tarjeta 19).
+#
+# Se instala UNA vez en el servidor, desde /opt/maxpizzapp:
+#   install -m 644 scripts/maxpizzapp-respaldos.cron /etc/cron.d/maxpizzapp-respaldos
+# (en /etc/cron.d el nombre no puede llevar punto: por eso se copia sin ".cron").
+#
+# 08:00 UTC = 04:00 de Bolivia: de madrugada, con el local cerrado.
+# El servidor esta en UTC; si no lo estuviera, cron usaria su hora local.
+# La carpeta /opt/respaldos la crea la primera corrida a mano del script.
+# El resultado de cada corrida queda en /opt/respaldos/respaldos.log; lo que el
+# script escriba por pantalla (y cualquier error de bash), en cron.log.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+0 8 * * * root /bin/bash /opt/maxpizzapp/scripts/respaldar.sh >> /opt/respaldos/cron.log 2>&1
