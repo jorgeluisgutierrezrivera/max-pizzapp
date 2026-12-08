@@ -1,5 +1,5 @@
 Max Pizzapp - reporte de la suite de la app
-Fecha:   2026-12-04T05:05:48Z
+Fecha:   2026-12-08T16:21:21Z
 Version: Flutter 3.44.8 • channel stable • https://github.com/flutter/flutter.git
 Comando: cd frontend && flutter test   (este reporte: bash scripts/correr-pruebas.sh)
 Sin servidor: la API, Keycloak y el canal en vivo son simulados.
@@ -18,423 +18,423 @@ Resultado: TODO EN VERDE
 00:00 +8: test/autorizador_android_test.dart: http solo se permite en desarrollo, contra el Keycloak local
 00:00 +9: test/autorizador_android_test.dart: los errores de la plataforma se capturan como PlatformException
 00:00 +10: loading test/aviso_sin_conexion_test.dart
-00:05 +10: test/aviso_sin_conexion_test.dart: cuándo avisar (VigiaDelCanal) al abrir espera 5 s a la primera conexión; si no llega, avisa
-00:05 +11: test/aviso_sin_conexion_test.dart: cuándo avisar (VigiaDelCanal) si conecta antes de los 5 s, no avisa nunca
-00:05 +12: test/aviso_sin_conexion_test.dart: cuándo avisar (VigiaDelCanal) si ya estaba conectado al abrir, no espera ni avisa
-00:05 +13: test/aviso_sin_conexion_test.dart: cuándo avisar (VigiaDelCanal) un corte en vivo se avisa al segundo, y el aviso se va cuando vuelve
-00:05 +14: test/aviso_sin_conexion_test.dart: cuándo avisar (VigiaDelCanal) el corte por vencimiento del token vuelve en milisegundos: no parpadea (D-47)
-00:05 +15: test/aviso_sin_conexion_test.dart: cuándo avisar (VigiaDelCanal) sin red del dispositivo avisa en el acto, aunque el canal figure conectado
-00:05 +16: test/aviso_sin_conexion_test.dart: cuándo avisar (VigiaDelCanal) con la red de vuelta pero el canal todavía caído, el aviso sigue
-00:06 +17: test/aviso_sin_conexion_test.dart: la banda (AvisoSinConexion) dice qué pasa y ofrece Recargar
-00:07 +18: test/aviso_sin_conexion_test.dart: la banda (AvisoSinConexion) Recargar lee de nuevo, dice "Recargando…" y no se puede tocar dos veces
-00:07 +19: test/aviso_sin_conexion_test.dart: la banda (AvisoSinConexion) si la lectura falla, el botón vuelve a estar disponible
-00:07 +20: test/aviso_sin_conexion_test.dart: la banda (AvisoSinConexion) a 320.0 px no se desborda y el botón queda a la vista
-00:07 +21: test/aviso_sin_conexion_test.dart: la banda (AvisoSinConexion) a 360.0 px no se desborda y el botón queda a la vista
-00:07 +22: test/aviso_sin_conexion_test.dart: la banda (AvisoSinConexion) a 768.0 px no se desborda y el botón queda a la vista
-00:07 +23: test/aviso_sin_conexion_test.dart: la banda (AvisoSinConexion) a 1366.0 px no se desborda y el botón queda a la vista
-00:08 +24: loading test/canal_en_vivo_test.dart
-00:17 +24: test/canal_en_vivo_test.dart: conecta una sola vez, al origen de la app, y avisa cuando entra
-00:17 +25: test/canal_en_vivo_test.dart: cuando se corta (D-47) si lo corta el servidor, al vencer el token, se reconecta en el acto y sin renovar
-00:17 +26: test/canal_en_vivo_test.dart: cuando se corta (D-47) si se cae la red o el servidor ("transport close"), deja que el cliente reintente solo
-00:17 +27: test/canal_en_vivo_test.dart: cuando se corta (D-47) si se cae la red o el servidor ("ping timeout"), deja que el cliente reintente solo
-00:17 +28: test/canal_en_vivo_test.dart: cuando se corta (D-47) si se cae la red o el servidor ("transport error"), deja que el cliente reintente solo
-00:17 +29: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) por el token (TOKEN_EXPIRADO): lo renueva una vez y reconecta
-00:17 +30: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) por el token (TOKEN_INVALIDO): lo renueva una vez y reconecta
-00:17 +31: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) por el token (TOKEN_AUSENTE): lo renueva una vez y reconecta
-00:17 +32: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) si lo rechaza otra vez con el token renovado, la sesión termina
-00:17 +33: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) después de reconectar, un rechazo futuro vuelve a tener su renovación
-00:17 +34: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) si la cuenta no tiene rol, la sesión termina sin intentar renovar
-00:17 +35: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) si no se pudo renovar, no reconecta: la sesión ya volvió al acceso
-00:17 +36: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) un error sin código (la red o el servidor no responden) no renueva ni termina nada
-00:17 +37: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) si la pantalla cerró el canal mientras renovaba, no lo vuelve a abrir
-00:17 +38: test/canal_en_vivo_test.dart: los avisos siguen llegando como JSON corriente
-00:18 +39: test/canal_en_vivo_test.dart: un producto que se agota o se repone llega por disponibilidades (RF-13)
-00:18 +40: test/canal_en_vivo_test.dart: una categoría entera llega por disponibilidadesDeCategoria (D-70)
-00:18 +41: loading test/cliente_api_test.dart
-00:28 +41: test/cliente_api_test.dart: pide la ruta bajo /api/v1 y manda el token como Bearer
-00:28 +42: test/cliente_api_test.dart: los parametros de consulta van en la direccion, codificados
-00:28 +43: test/cliente_api_test.dart: enviar hace un POST con el cuerpo en JSON; cambiar, un PATCH
-00:28 +44: test/cliente_api_test.dart: un POST rechazado por token vencido se reintenta una vez, con el mismo cuerpo
-00:28 +45: test/cliente_api_test.dart: los datos extra de un error llegan en el ErrorApi: el total correcto, el producto agotado
-00:28 +46: test/cliente_api_test.dart: el formato unico de error se convierte en ErrorApi con el mensaje del servidor
-00:28 +47: test/cliente_api_test.dart: ante un 401 renueva el token una vez y reintenta con el nuevo
-00:28 +48: test/cliente_api_test.dart: si el token renovado tambien recibe 401, la sesion termina (D-46)
-00:28 +49: test/cliente_api_test.dart: si el reintento con el token renovado pasa, la sesion sigue
-00:28 +50: test/cliente_api_test.dart: un 403 no termina la sesion: el token es valido, el rol no alcanza
-00:28 +51: test/cliente_api_test.dart: si la renovacion falla no reintenta, y el 401 llega como error
-00:29 +52: test/cliente_api_test.dart: sin red: un mensaje para la persona, no una excepcion tecnica
-00:29 +53: test/cliente_api_test.dart: una respuesta que no es el JSON esperado no rompe la app
-00:29 +54: test/cliente_api_test.dart: Usuario se lee de la respuesta de /sesion
-00:29 +55: test/cliente_api_test.dart: Usuario sin nombre completo se muestra el de la cuenta
-00:29 +56: test/cliente_api_test.dart: Usuario administracion es el rol de solo consulta; si una cuenta tuviera dos, manda el operativo
-00:29 +57: test/cliente_api_test.dart: Usuario roles ajenos al sistema se ignoran
-00:29 +58: loading test/configuracion_test.dart
-00:31 +58: test/configuracion_test.dart: en produccion la direccion de Keycloak se deduce del dominio origen sin ruta ni parametros
-00:31 +59: test/configuracion_test.dart: en produccion la direccion de Keycloak se deduce del dominio Keycloak en el subdominio auth.
-00:31 +60: test/configuracion_test.dart: en produccion la direccion de Keycloak se deduce del dominio los tres endpoints de OpenID Connect
-00:31 +61: test/configuracion_test.dart: en produccion la direccion de Keycloak se deduce del dominio Keycloak devuelve a la raiz de la app
-00:31 +62: test/configuracion_test.dart: otro dominio da otro Keycloak: nada esta escrito a mano
-00:31 +63: test/configuracion_test.dart: en desarrollo se usa la direccion definida al compilar, conservando el puerto
-00:32 +64: test/configuracion_test.dart: en localhost sin direccion definida, error claro en vez de adivinar
-00:32 +65: test/configuracion_test.dart: una direccion definida que no es http ni https se rechaza
-00:32 +66: test/configuracion_test.dart: la API se llama por ruta relativa, en el mismo origen
-00:32 +67: test/configuracion_test.dart: en el APK de cocina la direccion llega al compilar (D-48) con ORIGEN, todo se deduce como en la web
-00:32 +68: test/configuracion_test.dart: en el APK de cocina la direccion llega al compilar (D-48) sin ORIGEN, error claro en vez de adivinar
-00:32 +69: test/configuracion_test.dart: en el APK de cocina la direccion llega al compilar (D-48) un ORIGEN que no es http ni https se rechaza
-00:32 +70: test/configuracion_test.dart: en el APK de cocina la direccion llega al compilar (D-48) en desarrollo, contra el entorno local, Keycloak tambien se define
-00:32 +71: loading test/contenido_de_reporte_test.dart
-01:10 +71: test/contenido_de_reporte_test.dart: cada reporte lleva el nombre que le dio el tribunal, y el periodo es el primer filtro
-01:10 +72: test/contenido_de_reporte_test.dart: un solo día se escribe como un día
-01:10 +73: test/contenido_de_reporte_test.dart: R1: los totales, el día por día con su total y el cruce con la fila de totales
-01:10 +74: test/contenido_de_reporte_test.dart: R2: el filtro de categoría se imprime; los más solicitados nunca incluyen los que no se vendieron
-01:10 +75: test/contenido_de_reporte_test.dart: R3: sin datos del cliente; si la lista se cortó, lo dice; un pedido sin número, con raya
-01:10 +76: test/contenido_de_reporte_test.dart: R4: el aviso de que no son cobros va primero, y cada tabla cierra con el total
-01:10 +77: test/contenido_de_reporte_test.dart: R5: la mediana del recorrido entero y cuántos pasaron los 15 minutos
-01:10 +78: loading test/disponibilidad_test.dart
-01:15 +78: test/disponibilidad_test.dart: la carta cambia en el lugar (D-67) agotar un producto lo cambia en su lista, avisa una vez y dice que cambió
-01:15 +79: test/disponibilidad_test.dart: la carta cambia en el lugar (D-67) un aviso repetido, o de un producto que no está, no cambia nada ni avisa
-01:15 +80: test/disponibilidad_test.dart: la carta cambia en el lugar (D-67) reponer lo vuelve a ofrecer
-01:15 +81: test/disponibilidad_test.dart: la carta cambia en el lugar (D-67) la disponibilidad de una carta recién leída se aplica toda junta, con un solo aviso
-01:15 +82: test/disponibilidad_test.dart: la carta cambia en el lugar (D-67) el producto cambia solo en su disponibilidad
-01:15 +83: test/disponibilidad_test.dart: la venta en curso con un producto que se agota (D-69) la venta se vuelve a dibujar cuando la carta cambia, sin perder lo que tiene
-01:15 +84: test/disponibilidad_test.dart: la venta en curso con un producto que se agota (D-69) lo agotado se lista, se señala y no deja confirmar, con lo que hay que quitar
-01:15 +85: test/disponibilidad_test.dart: la venta en curso con un producto que se agota (D-69) un extra que se agota también cuenta
-01:15 +86: test/disponibilidad_test.dart: la venta en curso con un producto que se agota (D-69) quitado lo agotado, la venta se confirma
-01:15 +87: test/disponibilidad_test.dart: la venta en curso con un producto que se agota (D-69) si se repone antes de confirmar, la venta vuelve a estar lista
-01:15 +88: test/disponibilidad_test.dart: la venta en curso con un producto que se agota (D-69) la venta deja de escuchar a la carta al cerrarse
-01:16 +89: test/disponibilidad_test.dart: las ventanas abiertas también se enteran la pizza a medio armar: un sabor elegido que se agota no deja agregarla
-01:16 +90: test/disponibilidad_test.dart: las ventanas abiertas también se enteran un extra elegido que se agota pide quitarlo
-01:16 +91: test/disponibilidad_test.dart: las ventanas abiertas también se enteran la venta directa de bebidas no cobra una bebida que se agotó
-01:16 +92: test/disponibilidad_test.dart: las ventanas abiertas también se enteran lo que se agrega a un pedido tampoco
-01:16 +93: test/disponibilidad_test.dart: una categoría entera (D-70) agotar todas las pizzas las cambia de una vez, avisa una sola vez y dice cuántas
-01:16 +94: test/disponibilidad_test.dart: una categoría entera (D-70) si ya estaban así, no cambia nada ni avisa
-01:16 +95: test/disponibilidad_test.dart: una categoría entera (D-70) reponer las vuelve a ofrecer a todas
-01:16 +96: test/disponibilidad_test.dart: una categoría entera (D-70) los textos: todas las pizzas, todos los extras
-01:16 +97: loading test/historial_test.dart
-01:39 +97: test/historial_test.dart: abre con los pedidos de hoy, del mas nuevo al mas viejo, de a 20
-01:43 +98: test/historial_test.dart: las paginas siguen con los mismos filtros
-01:46 +99: test/historial_test.dart: busca con los filtros elegidos: estado, modalidad, numero y cliente
-01:48 +100: test/historial_test.dart: el numero solo acepta cifras, y del 1 al 9999
-01:50 +101: test/historial_test.dart: cambiar el periodo busca de nuevo
-01:51 +102: test/historial_test.dart: sin resultados, lo dice
-01:52 +103: test/historial_test.dart: al tocar un pedido se ven sus lineas y cada cambio de estado, con el motivo
-01:53 +104: test/historial_test.dart: si el servidor manda el celular (Recepcion), el detalle lo muestra
-01:54 +105: test/historial_test.dart: en el celular, el pedido se abre a pantalla completa
-01:55 +106: test/historial_test.dart: RNF-04: sin desplazamiento horizontal el historial a 1366 × 768
-01:56 +107: test/historial_test.dart: RNF-04: sin desplazamiento horizontal el historial a 768 × 1024
-01:57 +108: test/historial_test.dart: RNF-04: sin desplazamiento horizontal el historial a 375 × 812
-01:58 +109: loading test/identidad_test.dart
-02:27 +109: test/identidad_test.dart: el tema es claro, con el rojo ladrillo y el amarillo suave; los colores puros, solo en el logo
-02:27 +110: test/identidad_test.dart: el tema el texto sobre el crema y sobre las tarjetas blancas se lee de sobra (al menos 7 a 1)
-02:27 +111: test/identidad_test.dart: el tema la letra blanca sobre el rojo de los botones cumple el mínimo para texto normal
-02:27 +112: test/identidad_test.dart: el tema los precios, con letra oscura sobre el amarillo suave, se leen de sobra
-02:27 +113: test/identidad_test.dart: el tema la barra superior roja: el título, el nombre y "Cerrar sesión", en blanco
-02:27 +114: test/identidad_test.dart: el tema el rojo de los botones de contorno y de los enlaces se lee sobre el crema
-02:27 +115: test/identidad_test.dart: el tema las franjas de aviso se leen: canal caído sobre amarillo, sonido apagado sobre rojo suave
-02:27 +116: test/identidad_test.dart: el tema el texto secundario y los errores cumplen el mínimo para texto normal
-02:27 +117: test/identidad_test.dart: el tema la etiqueta Demorado (CA-10.2) se lee: letra blanca de 13 px sobre el rojo de error
-02:27 +118: test/identidad_test.dart: el tema el botón de Terminar venta lleva texto blanco grande, que así cumple el mínimo
-02:27 +119: test/identidad_test.dart: el logo en la pantalla de acceso, con el nombre del local
-02:30 +120: test/identidad_test.dart: el logo en la barra de cada rol
-02:31 +121: test/identidad_test.dart: el logo la pantalla de acceso cabe en un celular angosto
-02:31 +122: test/identidad_test.dart: el logo la portada nombra solo el local piloto (D-03)
-02:31 +123: loading test/pantalla_administracion_test.dart
-02:52 +123: test/pantalla_administracion_test.dart: abre en Pedidos con la ultima semana, y solo consulta ese reporte
-02:54 +124: test/pantalla_administracion_test.dart: cada pestaña lleva como título el nombre que el tribunal le dio al reporte
-02:58 +125: test/pantalla_administracion_test.dart: un atajo cambia el periodo y vuelve a consultar
-02:59 +126: test/pantalla_administracion_test.dart: cada pestaña consulta al abrirse, con el mismo periodo
-03:00 +127: test/pantalla_administracion_test.dart: si no se vendió nada, no hay «más solicitados» con cero
-03:01 +128: test/pantalla_administracion_test.dart: cambiar el periodo vuelve a consultar las pestañas abiertas, no las otras
-03:01 +129: test/pantalla_administracion_test.dart: si la consulta falla, dice por qué y se puede reintentar
-03:02 +130: test/pantalla_administracion_test.dart: Otras fechas controla las fechas como el servidor, antes de consultar
-03:03 +131: test/pantalla_administracion_test.dart: la pestaña Historial trae sus propios filtros, con sus fechas
-03:04 +132: test/pantalla_administracion_test.dart: El PDF cada reporte se descarga con lo que se ve, quién lo generó y cuándo
-03:06 +133: test/pantalla_administracion_test.dart: El PDF si el PDF no se puede armar, lo dice y no descarga nada
-03:07 +134: test/pantalla_administracion_test.dart: El PDF donde no hay cómo descargar, no hay botón
-03:07 +135: test/pantalla_administracion_test.dart: RNF-04: sin desplazamiento horizontal cada pestaña a 1366 × 768
-03:09 +136: test/pantalla_administracion_test.dart: RNF-04: sin desplazamiento horizontal cada pestaña a 768 × 1024
-03:10 +137: test/pantalla_administracion_test.dart: en el celular, las pestañas se deslizan y el contenido cabe
-03:12 +138: loading test/pantalla_cocina_test.dart
-03:29 +138: test/pantalla_cocina_test.dart: los estados de la pantalla cargando, y luego la cola
-03:32 +139: test/pantalla_cocina_test.dart: los estados de la pantalla sin pedidos lo dice, en vez de una pantalla en blanco
-03:32 +140: test/pantalla_cocina_test.dart: los estados de la pantalla si la API falla, el mensaje y Reintentar
-03:33 +141: test/pantalla_cocina_test.dart: los estados de la pantalla se conecta al canal al abrir y lo cierra al salir
-03:33 +142: test/pantalla_cocina_test.dart: lo que muestra cada pedido número, cliente, para llevar, las pizzas con mitades y extras, las bebidas aparte y la observación
-03:33 +143: test/pantalla_cocina_test.dart: lo que muestra cada pedido en orden de llegada: el que más espera va primero
-03:33 +144: test/pantalla_cocina_test.dart: lo que muestra cada pedido en la computadora van varias columnas; en el celular, una, sin desbordes
-03:34 +145: test/pantalla_cocina_test.dart: empezar y marcar listo Empezar lo pasa a en preparación; Listo lo saca de la cola
-03:34 +146: test/pantalla_cocina_test.dart: empezar y marcar listo mientras el cambio viaja, el botón espera: dos toques no son dos cambios
-03:35 +147: test/pantalla_cocina_test.dart: empezar y marcar listo si otro lo cambió antes (409), avisa y relee la cola
-03:35 +148: test/pantalla_cocina_test.dart: en vivo un pedido nuevo aparece solo, al final, marcado "Nuevo", y suena el timbre
-03:35 +149: test/pantalla_cocina_test.dart: en vivo el mismo aviso dos veces no duplica el pedido ni suena dos veces
-03:35 +150: test/pantalla_cocina_test.dart: en vivo un pedido que ya nace listo (solo bebidas) no entra a la cola
-03:36 +151: test/pantalla_cocina_test.dart: en vivo si otro dispositivo lo empieza, la tarjeta se actualiza sola
-03:36 +152: test/pantalla_cocina_test.dart: en vivo si recepción lo cancela, sale de la cola y cocina se entera
-03:36 +153: test/pantalla_cocina_test.dart: en vivo al reconectarse, relee la cola: pudo perderse algún aviso
-03:36 +154: test/pantalla_cocina_test.dart: el canal caído (CA-03.2, D-45) si el canal no entra en 5 s, la banda lo dice; al entrar, se va y la cola se relee
-03:36 +155: test/pantalla_cocina_test.dart: el canal caído (CA-03.2, D-45) un corte en vivo: la banda al segundo, y Recargar trae la cola sin recargar la página
-03:37 +156: test/pantalla_cocina_test.dart: el canal caído (CA-03.2, D-45) con el canal caído se sigue trabajando: Empezar va por la API
-03:37 +157: test/pantalla_cocina_test.dart: el canal caído (CA-03.2, D-45) sin red del dispositivo, la banda aparece en el acto
-03:37 +158: test/pantalla_cocina_test.dart: el canal caído (CA-03.2, D-45) en el celular, a 320 px, la banda no desborda nada
-03:37 +159: test/pantalla_cocina_test.dart: el sonido apagado al entrar (hallazgo de la prueba del autor, tarjeta 07) si el navegador todavía no deja sonar, una franja lo dice
-03:38 +160: test/pantalla_cocina_test.dart: el sonido apagado al entrar (hallazgo de la prueba del autor, tarjeta 07) en cuanto el sonido se activa, la franja se va
-03:38 +161: test/pantalla_cocina_test.dart: el sonido apagado al entrar (hallazgo de la prueba del autor, tarjeta 07) con el sonido activo, o donde no hay cómo sonar, no hay franja
-03:38 +162: test/pantalla_cocina_test.dart: el sonido apagado al entrar (hallazgo de la prueba del autor, tarjeta 07) en el celular, a 320 px, la franja no desborda nada
-03:38 +163: test/pantalla_cocina_test.dart: el número del día y lo agregado (D-35, D-37) un pedido anterior al número del día muestra su identificador
-03:38 +164: test/pantalla_cocina_test.dart: el número del día y lo agregado (D-35, D-37) Empezar y Listo mandan la versión del pedido que se ve
-03:38 +165: test/pantalla_cocina_test.dart: el número del día y lo agregado (D-35, D-37) si recepción le agregó algo que no se veía (409 PEDIDO_CAMBIADO), avisa y relee
-03:39 +166: test/pantalla_cocina_test.dart: el número del día y lo agregado (D-35, D-37) lo agregado llega en vivo: la tarjeta se actualiza, se marca y suena
-03:39 +167: test/pantalla_cocina_test.dart: el número del día y lo agregado (D-35, D-37) lo agregado a un pedido que no está en la cola no hace nada
-03:39 +168: test/pantalla_cocina_test.dart: la señal de demora (RF-10, CA-10.2, D-84) a los 14:59 todavía no; a los 15:01 sí, esté pendiente o en preparación
-03:39 +169: test/pantalla_cocina_test.dart: la señal de demora (RF-10, CA-10.2, D-84) aparece sola al pasar los 15 minutos, sin recargar ni tocar nada
-03:39 +170: test/pantalla_cocina_test.dart: la señal de demora (RF-10, CA-10.2, D-84) el orden de la cola no cambia: sigue siendo por llegada
-03:39 +171: test/pantalla_cocina_test.dart: la señal de demora (RF-10, CA-10.2, D-84) en el celular, la etiqueta entra sin desbordar la tarjeta
-03:40 +172: test/pantalla_cocina_test.dart: el sonido en una tableta la barra no desborda: el sonido queda como ícono
-03:40 +173: test/pantalla_cocina_test.dart: el sonido viene activado: se enciende solo con el primer toque en la pantalla, y la barra lo muestra
-03:40 +174: test/pantalla_cocina_test.dart: el sonido "Activar sonido" lo habilita con un toque, y después queda el ícono
-03:40 +175: test/pantalla_cocina_test.dart: en el APK de cocina (D-50) la pantalla queda encendida mientras la cola está abierta y se suelta al cerrarla
-03:40 +176: test/pantalla_cocina_test.dart: en el APK de cocina (D-50) un pedido nuevo suena sin que nadie haya tocado la pantalla, y no hay franja
-03:40 +177: test/pantalla_cocina_test.dart: RNF-04: a 1366 × 768 y a 768 × 1024, sin desplazamiento horizontal la cola, a 1366 × 768, también con la banda y la franja
-03:40 +178: test/pantalla_cocina_test.dart: RNF-04: a 1366 × 768 y a 768 × 1024, sin desplazamiento horizontal la cola, a 768 × 1024, también con la banda y la franja
-03:41 +179: test/pantalla_cocina_test.dart: el panel Carta (RF-13, D-68) abre lo de cocina por categoría, sin las bebidas, y marca una pizza agotada
-03:42 +180: test/pantalla_cocina_test.dart: el panel Carta (RF-13, D-68) mientras guarda, ese interruptor espera
-03:42 +181: test/pantalla_cocina_test.dart: el panel Carta (RF-13, D-68) si falla, queda como estaba y dice por qué
-03:43 +182: test/pantalla_cocina_test.dart: el panel Carta (RF-13, D-68) lo que marca otra pantalla mueve el interruptor con el panel abierto
-03:43 +183: test/pantalla_cocina_test.dart: el panel Carta (RF-13, D-68) la carta se lee la primera vez; si falló, se vuelve a intentar al abrir de nuevo
-03:43 +184: test/pantalla_cocina_test.dart: el panel Carta (RF-13, D-68) a 360 × 780 (el APK y la tableta), sin desplazamiento horizontal
-03:44 +185: test/pantalla_cocina_test.dart: el panel Carta (RF-13, D-68) a 768 × 1024 (el APK y la tableta), sin desplazamiento horizontal
-03:44 +186: test/pantalla_cocina_test.dart: agotar una categoría entera (D-70, D-71) pide confirmación: si se cancela, no cambia nada
-03:44 +187: test/pantalla_cocina_test.dart: agotar una categoría entera (D-70, D-71) confirmado, agota todas las pizzas de una vez y el botón pasa a Reponer todas
-03:45 +188: test/pantalla_cocina_test.dart: agotar una categoría entera (D-70, D-71) si falla, nada cambia y el panel dice por qué
-03:45 +189: test/pantalla_cocina_test.dart: agotar una categoría entera (D-70, D-71) lo que otra pantalla agota entero mueve los interruptores
-03:45 +190: loading test/pantalla_recepcion_test.dart
-03:48 +190: test/pantalla_recepcion_test.dart: los cuatro estados cargando
-03:51 +191: test/pantalla_recepcion_test.dart: los cuatro estados error: el mensaje del servidor, y reintentar vuelve a pedir
-03:52 +192: test/pantalla_recepcion_test.dart: los cuatro estados carta vacía: lo dice, en vez de una pantalla en blanco
-03:52 +193: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla todo a la vista: el cliente, las pizzas, las bebidas y el pedido con la observación y el total
-03:52 +194: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla en la computadora (1366 × 630), el formulario ocupa la pantalla sin desplazarse
-03:53 +195: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla en la computadora (1536 × 730), el formulario ocupa la pantalla sin desplazarse
-03:53 +196: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla en la computadora (1920 × 950), el formulario ocupa la pantalla sin desplazarse
-03:54 +197: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla en la computadora (1280 × 640), el formulario ocupa la pantalla sin desplazarse
-03:54 +198: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla a 1024 × 640 las seis bebidas no entran en dos filas: el formulario se desplaza, con el pedido al lado
-03:55 +199: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla en una ventana muy baja, el formulario se desplaza en vez de apretarse
-03:55 +200: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla con muchas pizzas se desplaza solo su lista; "Agregar otra pizza" y las bebidas siguen a la vista
-04:06 +201: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla en el celular, al enviar, el formulario vuelve arriba
-04:10 +202: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla en el modal, los extras están a la vista sin bajar hasta después de las pizzas
-04:12 +203: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla "comer aquí o para llevar" no trae una opción marcada; se marca una sola
-04:13 +204: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla para llevar sugiere pedir el celular
-04:13 +205: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla una venta completa: el cuerpo exacto que se envía, el aviso con el número y el formulario limpio
-04:17 +206: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla el aviso de la venta se cierra solo, o antes con la X
-04:19 +207: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla confirmar sin lo necesario dice qué falta y no envía nada
-04:20 +208: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla solo bebidas no es un pedido: sugiere "Vender bebidas" (D-38)
-04:21 +209: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla un celular que no es boliviano se marca en el campo y no se envía
-04:22 +210: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla cancelar la venta pregunta antes de borrar
-04:24 +211: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla sin el envío a cocina, Confirmar y Vender bebidas se ven deshabilitados
-04:24 +212: test/pantalla_recepcion_test.dart: las pizzas y su modal entera por defecto; el botón dice qué falta y después tiene un solo precio
-04:25 +213: test/pantalla_recepcion_test.dart: las pizzas y su modal mitad y mitad: cada sabor muestra la mitad de su precio y las mitades se marcan 1 y 2
-04:26 +214: test/pantalla_recepcion_test.dart: las pizzas y su modal en mitad y mitad, una pizza que se vende solo entera se ve pero no se elige (D-39)
-04:27 +215: test/pantalla_recepcion_test.dart: las pizzas y su modal una pizza agotada no responde
-04:27 +216: test/pantalla_recepcion_test.dart: las pizzas y su modal cerrar el modal no agrega nada
-04:28 +217: test/pantalla_recepcion_test.dart: las pizzas y su modal tocar una línea la abre para corregirla, y "Quitar esta pizza" la saca
-04:29 +218: test/pantalla_recepcion_test.dart: las pizzas y su modal − y + de una línea cambian su cantidad, y en cero la línea sale
-04:30 +219: test/pantalla_recepcion_test.dart: las pizzas y su modal la misma pizza agregada dos veces queda en una sola línea
-04:31 +220: test/pantalla_recepcion_test.dart: enviar la venta mientras viaja dice "Enviando" y no se puede tocar dos veces
-04:32 +221: test/pantalla_recepcion_test.dart: enviar la venta un producto agotado: la venta queda como estaba y el mensaje dice cuál
-04:33 +222: test/pantalla_recepcion_test.dart: enviar la venta sin conexión la venta sigue ahí, y al reintentar se envía
-04:34 +223: test/pantalla_recepcion_test.dart: enviar la venta si la carta cambió, dice el total correcto y que no se guardó nada
-04:35 +224: test/pantalla_recepcion_test.dart: la venta directa de bebidas (D-38) sin nombre ni preguntas: cobra, y el aviso dice que se registró
-04:35 +225: test/pantalla_recepcion_test.dart: la venta directa de bebidas (D-38) no toca la venta que se estaba armando
-04:37 +226: test/pantalla_recepcion_test.dart: la venta directa de bebidas (D-38) si falla, las bebidas quedan elegidas y dice por qué
-04:38 +227: test/pantalla_recepcion_test.dart: la venta directa de bebidas (D-38) cerrarla no vende nada
-04:38 +228: test/pantalla_recepcion_test.dart: según el ancho en la computadora, el pedido va a la derecha y la venta no pasa de 1280 px
-04:38 +229: test/pantalla_recepcion_test.dart: según el ancho en el celular: el total y Confirmar quedan abajo, y el modal ocupa toda la pantalla
-04:39 +230: test/pantalla_recepcion_test.dart: según el ancho en 320 px, el más angosto, nada se desborda
-04:40 +231: test/pantalla_recepcion_test.dart: RNF-03: un pedido en tres pasos (D-60) el cliente, los productos y confirmar, en la misma pantalla: cada toque cae en su sección
-04:42 +232: test/pantalla_recepcion_test.dart: RNF-04: a 1366 × 768 y a 768 × 1024, sin desplazamiento horizontal la venta de punta a punta, a 1366 × 768
-04:44 +233: test/pantalla_recepcion_test.dart: RNF-04: a 1366 × 768 y a 768 × 1024, sin desplazamiento horizontal la venta de punta a punta, a 768 × 1024
-04:45 +234: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) cocina agota una pizza: la venta la apaga sin empezar de nuevo, y un aviso lo dice
-04:46 +235: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) cocina la repone: vuelve a ofrecerse, y el aviso lo dice
-04:47 +236: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) una bebida que agota otra pantalla de recepción se apaga igual, sin aviso
-04:47 +237: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) una venta en curso con la bebida que se agota: la marca y no confirma hasta quitarla (D-69)
-04:48 +238: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) una pizza de la venta que se agota: su línea se marca y no confirma
-04:49 +239: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) al volver el canal después de un corte, relee la carta y aplica lo agotado
-04:50 +240: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) el botón Carta abre el panel, y lo que se marca ahí se apaga en la venta
-04:50 +241: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) si el servidor responde 409 PRODUCTO_NO_DISPONIBLE, la carta lo marca y la venta lo señala
-04:52 +242: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) RNF-04: el panel Carta a 1366 × 768, sin desplazamiento horizontal
-04:52 +243: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) RNF-04: el panel Carta a 768 × 1024, sin desplazamiento horizontal
-04:53 +244: test/pantalla_recepcion_test.dart: una categoría entera (D-70, D-71) cocina agota todas las pizzas: un solo aviso, la banda y Agregar pizza apagado
-04:53 +245: test/pantalla_recepcion_test.dart: una categoría entera (D-70, D-71) al reponerlas, la banda se va y Agregar pizza vuelve
-04:54 +246: test/pantalla_recepcion_test.dart: una categoría entera (D-70, D-71) el panel de recepción agota todas las bebidas, con confirmación, y no ofrece las pizzas (D-76)
-04:55 +247: test/pantalla_recepcion_test.dart: una categoría entera (D-70, D-71) RNF-04: la banda sin pizzas a 1366 × 768
-04:55 +248: test/pantalla_recepcion_test.dart: una categoría entera (D-70, D-71) RNF-04: la banda sin pizzas a 768 × 1024
-04:56 +249: loading test/pdf_de_reporte_test.dart
-05:01 +249: test/pdf_de_reporte_test.dart: debajo del título: los filtros, quién lo generó y la fecha y hora de impresión
-05:01 +250: test/pdf_de_reporte_test.dart: el nombre del archivo dice qué reporte es y de qué fechas
-05:01 +251: test/pdf_de_reporte_test.dart: los cinco reportes se arman, con la letra de la app adentro, sin letras en blanco y con su autor
-05:05 +252: test/pdf_de_reporte_test.dart: un periodo largo sigue en otra página
-05:05 +253: test/pdf_de_reporte_test.dart: comprimido, como se descarga, también se arma
-05:05 +254: loading test/pedidos_de_recepcion_test.dart
-05:08 +254: test/pedidos_de_recepcion_test.dart: la lógica en vivo (PedidosEnVivo) lee los activos: los listos primero, después los de cocina, cada grupo por llegada
-05:08 +255: test/pedidos_de_recepcion_test.dart: la lógica en vivo (PedidosEnVivo) un pedido nuevo entra; el mismo aviso dos veces no lo duplica; una venta directa no entra
-05:08 +256: test/pedidos_de_recepcion_test.dart: la lógica en vivo (PedidosEnVivo) cuando cocina lo marca listo, lo avisa una vez; entregado o cancelado, sale
-05:08 +257: test/pedidos_de_recepcion_test.dart: la lógica en vivo (PedidosEnVivo) lo agregado reemplaza al pedido, y al reconectarse relee la lista
-05:08 +258: test/pedidos_de_recepcion_test.dart: las dos pestañas Nueva venta y Pedidos, con cuántos hay y cuántos están listos
-05:12 +259: test/pedidos_de_recepcion_test.dart: las dos pestañas ir a Pedidos y volver no pierde la venta a medio armar
-05:13 +260: test/pedidos_de_recepcion_test.dart: las dos pestañas la barra no desborda en ningún ancho, con las pestañas debajo o en la barra
-05:16 +261: test/pedidos_de_recepcion_test.dart: las dos pestañas sin pedidos lo dice, en vez de una pantalla en blanco
-05:16 +262: test/pedidos_de_recepcion_test.dart: las dos pestañas cargando: lo dice mientras la lectura viaja, y después muestra los pedidos
-05:17 +263: test/pedidos_de_recepcion_test.dart: las dos pestañas error: el mensaje del servidor, y Reintentar vuelve a leer
-05:18 +264: test/pedidos_de_recepcion_test.dart: RNF-04: a 1366 × 768 y a 768 × 1024, sin desplazamiento horizontal los pedidos, a 1366 × 768
-05:19 +265: test/pedidos_de_recepcion_test.dart: RNF-04: a 1366 × 768 y a 768 × 1024, sin desplazamiento horizontal los pedidos, a 768 × 1024
-05:20 +266: test/pedidos_de_recepcion_test.dart: el canal caído (CA-03.2, D-45) la banda está sobre las dos pestañas: también en Nueva venta, donde no llegaría el aviso de listo
-05:20 +267: test/pedidos_de_recepcion_test.dart: el canal caído (CA-03.2, D-45) Recargar vuelve a leer los pedidos y no toca la venta que se estaba armando
-05:21 +268: test/pedidos_de_recepcion_test.dart: el canal caído (CA-03.2, D-45) cuando el canal vuelve, la banda se va sola
-05:22 +269: test/pedidos_de_recepcion_test.dart: el sonido apagado al entrar (tarjeta 07) la franja está sobre las dos pestañas hasta que el sonido se activa
-05:23 +270: test/pedidos_de_recepcion_test.dart: lo que muestra cada pedido número del día, cliente, para llevar, celular, líneas, lo agregado con su hora, total y estado
-05:23 +271: test/pedidos_de_recepcion_test.dart: lo que muestra cada pedido el listo ofrece Entregar, Llamar y Agregar bebida; el pendiente, Agregar y Cancelar; el que cocina ya empezó, solo Agregar (D-41)
-05:24 +272: test/pedidos_de_recepcion_test.dart: lo que muestra cada pedido en el celular, una columna y sin desbordes
-05:24 +273: test/pedidos_de_recepcion_test.dart: la señal de demora (RF-10, CA-10.2, D-84) solo un pedido en cocina, y solo al superar los 15 minutos
-05:24 +274: test/pedidos_de_recepcion_test.dart: la señal de demora (RF-10, CA-10.2, D-84) en Pedidos: a los 14:59 no, a los 15:01 sí; el listo, nunca
-05:25 +275: test/pedidos_de_recepcion_test.dart: la señal de demora (RF-10, CA-10.2, D-84) aparece sola al pasar los 15 minutos, y se va cuando cocina lo marca listo
-05:25 +276: test/pedidos_de_recepcion_test.dart: la señal de demora (RF-10, CA-10.2, D-84) en el celular, la etiqueta entra sin desbordar la tarjeta
-05:26 +277: test/pedidos_de_recepcion_test.dart: cuando cocina lo marca listo (RF-04) suena, avisa quién, cuenta en la pestaña y lo dice el título del navegador
-05:27 +278: test/pedidos_de_recepcion_test.dart: entregar (RF-05) manda la versión que se ve, sale de la lista y el título vuelve
-05:27 +279: test/pedidos_de_recepcion_test.dart: entregar (RF-05) si se le agregó algo que no se veía (409 PEDIDO_CAMBIADO), avisa y relee
-05:28 +280: test/pedidos_de_recepcion_test.dart: cancelar, con motivo (RF-09, D-33) con un motivo rápido
-05:28 +281: test/pedidos_de_recepcion_test.dart: cancelar, con motivo (RF-09, D-33) con otro motivo escrito; y "Volver" no cancela nada
-05:29 +282: test/pedidos_de_recepcion_test.dart: cancelar, con motivo (RF-09, D-33) si cocina lo empezó justo antes (409), lo dice, relee y ya no ofrece Cancelar (D-41)
-05:30 +283: test/pedidos_de_recepcion_test.dart: llamar (D-31) muestra el número grande, lo marca o lo copia
-05:31 +284: test/pedidos_de_recepcion_test.dart: agregar a un pedido ya enviado (RF-14, D-37) a uno en cocina: una pizza y una bebida, con el cuerpo exacto y el total nuevo
-05:33 +285: test/pedidos_de_recepcion_test.dart: agregar a un pedido ya enviado (RF-14, D-37) a uno listo: solo bebidas, y lo dice
-05:33 +286: test/pedidos_de_recepcion_test.dart: agregar a un pedido ya enviado (RF-14, D-37) si mientras tanto cocina lo marcó listo, lo explica y lo elegido queda
-05:34 +287: loading test/pkce_test.dart
-05:37 +287: test/pkce_test.dart: RFC 7636: los 32 bytes del apendice B dan su verificador
-05:37 +288: test/pkce_test.dart: RFC 7636: el verificador del apendice B da su desafio S256
-05:37 +289: test/pkce_test.dart: el verificador mide 43 caracteres y solo usa el alfabeto base64url
-05:37 +290: test/pkce_test.dart: dos verificadores seguidos nunca son iguales
-05:37 +291: test/pkce_test.dart: con el mismo generador se obtiene lo mismo: las pruebas son reproducibles
-05:37 +292: loading test/reportes_test.dart
-05:39 +292: test/reportes_test.dart: las fechas se leen como las da la API y como se escriben en el local
-05:39 +293: test/reportes_test.dart: las fechas una fecha que no existe en el calendario no se acepta
-05:39 +294: test/reportes_test.dart: las fechas se escriben para la API y para la persona
-05:39 +295: test/reportes_test.dart: el periodo cuenta los dos extremos y lista cada día
-05:39 +296: test/reportes_test.dart: el periodo pone los mismos limites que el servidor: desde no pasa a hasta, y hasta 92 dias
-05:39 +297: test/reportes_test.dart: el periodo los atajos, contados desde hoy
-05:39 +298: test/reportes_test.dart: los reportes se leen de la API R1: por dia, el cruce y los totales
-05:39 +299: test/reportes_test.dart: los reportes se leen de la API R2: las unidades, que pueden traer media pizza
-05:39 +300: test/reportes_test.dart: los reportes se leen de la API R3: el porcentaje, los motivos y la lista sin datos del cliente
-05:39 +301: test/reportes_test.dart: los reportes se leen de la API R4: el dinero pasa a centavos sin perder nada
-05:39 +302: test/reportes_test.dart: los reportes se leen de la API R5: los tramos en orden, y la duracion para leerla
-05:39 +303: test/reportes_test.dart: los reportes se leen de la API un tramo por el que no paso ningun pedido llega sin mediana
-05:39 +304: test/reportes_test.dart: los reportes se leen de la API el historial: la venta directa se reconoce por no tener cliente
-05:39 +305: test/reportes_test.dart: los reportes se leen de la API los filtros del historial: solo lo que se uso, siempre en el mismo orden
-05:39 +306: test/reportes_test.dart: ReportesDeLaApi cada reporte va a su ruta con el periodo
-05:39 +307: test/reportes_test.dart: ReportesDeLaApi el historial con sus filtros, y un pedido por su id
-05:39 +308: test/reportes_test.dart: sin API, cada consulta falla con un mensaje
-05:39 +309: loading test/segun_rol_test.dart
-05:41 +309: test/segun_rol_test.dart: mientras el servidor responde, muestra que esta verificando
-05:44 +310: test/segun_rol_test.dart: recepcion va a la pantalla de recepcion, con su nombre
-05:44 +311: test/segun_rol_test.dart: cocina va a la pantalla de cocina
-05:44 +312: test/segun_rol_test.dart: administracion va a la pantalla de Administracion, que consulta los reportes
-05:45 +313: test/segun_rol_test.dart: recepcion abre el historial desde Pedidos; se abre encima y se vuelve
-05:46 +314: test/segun_rol_test.dart: cocina no tiene historial ni reportes
-05:47 +315: test/segun_rol_test.dart: el error de la API se muestra con su mensaje y se puede reintentar
-05:47 +316: test/segun_rol_test.dart: una cuenta sin rol del sistema no entra a ninguna pantalla
-05:47 +317: test/segun_rol_test.dart: cerrar sesion desde la pantalla del rol avisa a quien corresponde
-05:47 +318: test/segun_rol_test.dart: en el celular, salir queda como icono
-05:47 +319: test/segun_rol_test.dart: en el APK de cocina (D-48) una cuenta de recepcion ve que la app es para cocina y puede salir
-05:47 +320: test/segun_rol_test.dart: en el APK de cocina (D-48) una cuenta de Administracion tambien va a la web
-05:47 +321: test/segun_rol_test.dart: en el APK de cocina (D-48) cocina entra a su pantalla, igual que en la web
-05:47 +322: test/segun_rol_test.dart: en el APK de cocina (D-48) la pantalla encendida es de la cola de cocina: el aviso de recepcion no la pide
-05:48 +323: test/segun_rol_test.dart: en el APK de cocina (D-48) el aviso cabe en un celular angosto
-05:48 +324: loading test/servicio_sesion_test.dart
-05:51 +324: test/servicio_sesion_test.dart: ida a Keycloak al abrir la app sin codigo, pregunta en silencio (prompt=none)
-05:51 +325: test/servicio_sesion_test.dart: ida a Keycloak iniciar sesion manda todos los parametros de PKCE y no pide silencio
-05:51 +326: test/servicio_sesion_test.dart: ida a Keycloak el verificador nunca viaja en la direccion: solo su huella
-05:51 +327: test/servicio_sesion_test.dart: regreso desde Keycloak con codigo y state correctos: canjea el codigo y entra
-05:51 +328: test/servicio_sesion_test.dart: regreso desde Keycloak despues de entrar no queda nada en sessionStorage ni el codigo en la barra
-05:51 +329: test/servicio_sesion_test.dart: regreso desde Keycloak con un state distinto: no canjea nada y avisa
-05:51 +330: test/servicio_sesion_test.dart: regreso desde Keycloak un codigo sin state guardado (otra pestana, otro navegador) se descarta
-05:51 +331: test/servicio_sesion_test.dart: regreso desde Keycloak login_required no es un error: solo significa que no habia sesion
-05:51 +332: test/servicio_sesion_test.dart: regreso desde Keycloak otro error de Keycloak se muestra
-05:51 +333: test/servicio_sesion_test.dart: regreso desde Keycloak si Keycloak rechaza el canje: sin sesion y con mensaje
-05:51 +334: test/servicio_sesion_test.dart: regreso desde Keycloak sin conexion: mensaje de red, no un error sin explicar
-05:51 +335: test/servicio_sesion_test.dart: renovacion y cierre renovar pide un token nuevo con el de renovacion
-05:51 +336: test/servicio_sesion_test.dart: renovacion y cierre si la renovacion falla, vuelve al acceso avisando que la sesion expiro
-05:51 +337: test/servicio_sesion_test.dart: renovacion y cierre una sesion que el servidor rechaza vuelve al acceso, avisa y olvida los tokens (D-46)
-05:51 +338: test/servicio_sesion_test.dart: renovacion y cierre cerrar sesion cierra tambien la de Keycloak y olvida el token
-05:51 +339: test/servicio_sesion_test.dart: con el autorizador del APK (D-49) al abrir queda en el acceso, sin mensaje y sin pedir nada
-05:51 +340: test/servicio_sesion_test.dart: con el autorizador del APK (D-49) canjea el código con la dirección de la app y el verificador que trajo AppAuth
-05:51 +341: test/servicio_sesion_test.dart: con el autorizador del APK (D-49) si la persona se vuelve atrás, queda en el acceso sin mensaje de error
-05:51 +342: test/servicio_sesion_test.dart: con el autorizador del APK (D-49) si Keycloak rechaza el canje, avisa
-05:51 +343: test/servicio_sesion_test.dart: con el autorizador del APK (D-49) cerrar sesión cierra la de Keycloak con el token de identidad y vuelve al acceso
-05:51 +344: test/servicio_sesion_test.dart: con el autorizador del APK (D-49) si Keycloak no llega a cerrar, la app sale igual y lo avisa
-05:51 +345: loading test/sonido_del_timbre_test.dart
-05:53 +345: test/sonido_del_timbre_test.dart: el archivo WAV tiene la cabecera de un WAV PCM de 16 bits, un canal, a 44 100 Hz
-05:53 +346: test/sonido_del_timbre_test.dart: el archivo WAV dura 0,58 s, como en la web: la segunda nota a los 0,18 s y cada una de 0,4 s
-05:53 +347: test/sonido_del_timbre_test.dart: el archivo WAV pesa poco: se arma una sola vez y se guarda en memoria
-05:53 +348: test/sonido_del_timbre_test.dart: el sonido suena fuerte y no se recorta: el pico queda entre 0,6 y 0,8
-05:53 +349: test/sonido_del_timbre_test.dart: el sonido empieza y termina en silencio, sin chasquidos
-05:53 +350: test/sonido_del_timbre_test.dart: el sonido son las notas de la web: primero 880 Hz y después 1318,5 Hz
-05:53 +351: test/sonido_del_timbre_test.dart: el sonido cada nota sube rápido y se apaga: a los 0,15 s la primera ya bajó a menos de un octavo
-05:53 +352: loading test/timbre_android_test.dart
-05:55 +352: test/timbre_android_test.dart: suena desde el arranque: siempre habilitado y nunca pendiente de un toque
-05:55 +353: test/timbre_android_test.dart: cada aviso reproduce las dos notas de la web
-05:55 +354: test/timbre_android_test.dart: las dos notas se arman una sola vez: lo que se prepara al abrir es lo que suena
-05:55 +355: test/timbre_android_test.dart: si el teléfono no puede sonar, no se cae nada: la cola sigue
+00:01 +10: test/aviso_sin_conexion_test.dart: cuándo avisar (VigiaDelCanal) al abrir espera 5 s a la primera conexión; si no llega, avisa
+00:02 +11: test/aviso_sin_conexion_test.dart: cuándo avisar (VigiaDelCanal) si conecta antes de los 5 s, no avisa nunca
+00:02 +12: test/aviso_sin_conexion_test.dart: cuándo avisar (VigiaDelCanal) si ya estaba conectado al abrir, no espera ni avisa
+00:02 +13: test/aviso_sin_conexion_test.dart: cuándo avisar (VigiaDelCanal) un corte en vivo se avisa al segundo, y el aviso se va cuando vuelve
+00:02 +14: test/aviso_sin_conexion_test.dart: cuándo avisar (VigiaDelCanal) el corte por vencimiento del token vuelve en milisegundos: no parpadea (D-47)
+00:02 +15: test/aviso_sin_conexion_test.dart: cuándo avisar (VigiaDelCanal) sin red del dispositivo avisa en el acto, aunque el canal figure conectado
+00:02 +16: test/aviso_sin_conexion_test.dart: cuándo avisar (VigiaDelCanal) con la red de vuelta pero el canal todavía caído, el aviso sigue
+00:02 +17: test/aviso_sin_conexion_test.dart: la banda (AvisoSinConexion) dice qué pasa y ofrece Recargar
+00:02 +18: test/aviso_sin_conexion_test.dart: la banda (AvisoSinConexion) Recargar lee de nuevo, dice "Recargando…" y no se puede tocar dos veces
+00:03 +19: test/aviso_sin_conexion_test.dart: la banda (AvisoSinConexion) si la lectura falla, el botón vuelve a estar disponible
+00:03 +20: test/aviso_sin_conexion_test.dart: la banda (AvisoSinConexion) a 320.0 px no se desborda y el botón queda a la vista
+00:03 +21: test/aviso_sin_conexion_test.dart: la banda (AvisoSinConexion) a 360.0 px no se desborda y el botón queda a la vista
+00:03 +22: test/aviso_sin_conexion_test.dart: la banda (AvisoSinConexion) a 768.0 px no se desborda y el botón queda a la vista
+00:03 +23: test/aviso_sin_conexion_test.dart: la banda (AvisoSinConexion) a 1366.0 px no se desborda y el botón queda a la vista
+00:03 +24: loading test/canal_en_vivo_test.dart
+00:05 +24: test/canal_en_vivo_test.dart: conecta una sola vez, al origen de la app, y avisa cuando entra
+00:05 +25: test/canal_en_vivo_test.dart: cuando se corta (D-47) si lo corta el servidor, al vencer el token, se reconecta en el acto y sin renovar
+00:05 +26: test/canal_en_vivo_test.dart: cuando se corta (D-47) si se cae la red o el servidor ("transport close"), deja que el cliente reintente solo
+00:05 +27: test/canal_en_vivo_test.dart: cuando se corta (D-47) si se cae la red o el servidor ("ping timeout"), deja que el cliente reintente solo
+00:05 +28: test/canal_en_vivo_test.dart: cuando se corta (D-47) si se cae la red o el servidor ("transport error"), deja que el cliente reintente solo
+00:05 +29: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) por el token (TOKEN_EXPIRADO): lo renueva una vez y reconecta
+00:05 +30: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) por el token (TOKEN_INVALIDO): lo renueva una vez y reconecta
+00:05 +31: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) por el token (TOKEN_AUSENTE): lo renueva una vez y reconecta
+00:05 +32: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) si lo rechaza otra vez con el token renovado, la sesión termina
+00:05 +33: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) después de reconectar, un rechazo futuro vuelve a tener su renovación
+00:05 +34: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) si la cuenta no tiene rol, la sesión termina sin intentar renovar
+00:05 +35: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) si no se pudo renovar, no reconecta: la sesión ya volvió al acceso
+00:05 +36: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) un error sin código (la red o el servidor no responden) no renueva ni termina nada
+00:05 +37: test/canal_en_vivo_test.dart: cuando el servidor lo rechaza (D-46) si la pantalla cerró el canal mientras renovaba, no lo vuelve a abrir
+00:05 +38: test/canal_en_vivo_test.dart: los avisos siguen llegando como JSON corriente
+00:05 +39: test/canal_en_vivo_test.dart: un producto que se agota o se repone llega por disponibilidades (RF-13)
+00:05 +40: test/canal_en_vivo_test.dart: una categoría entera llega por disponibilidadesDeCategoria (D-70)
+00:05 +41: loading test/cliente_api_test.dart
+00:07 +41: test/cliente_api_test.dart: pide la ruta bajo /api/v1 y manda el token como Bearer
+00:07 +42: test/cliente_api_test.dart: los parametros de consulta van en la direccion, codificados
+00:07 +43: test/cliente_api_test.dart: enviar hace un POST con el cuerpo en JSON; cambiar, un PATCH
+00:07 +44: test/cliente_api_test.dart: un POST rechazado por token vencido se reintenta una vez, con el mismo cuerpo
+00:07 +45: test/cliente_api_test.dart: los datos extra de un error llegan en el ErrorApi: el total correcto, el producto agotado
+00:07 +46: test/cliente_api_test.dart: el formato unico de error se convierte en ErrorApi con el mensaje del servidor
+00:07 +47: test/cliente_api_test.dart: ante un 401 renueva el token una vez y reintenta con el nuevo
+00:07 +48: test/cliente_api_test.dart: si el token renovado tambien recibe 401, la sesion termina (D-46)
+00:07 +49: test/cliente_api_test.dart: si el reintento con el token renovado pasa, la sesion sigue
+00:07 +50: test/cliente_api_test.dart: un 403 no termina la sesion: el token es valido, el rol no alcanza
+00:07 +51: test/cliente_api_test.dart: si la renovacion falla no reintenta, y el 401 llega como error
+00:07 +52: test/cliente_api_test.dart: sin red: un mensaje para la persona, no una excepcion tecnica
+00:07 +53: test/cliente_api_test.dart: una respuesta que no es el JSON esperado no rompe la app
+00:07 +54: test/cliente_api_test.dart: Usuario se lee de la respuesta de /sesion
+00:07 +55: test/cliente_api_test.dart: Usuario sin nombre completo se muestra el de la cuenta
+00:07 +56: test/cliente_api_test.dart: Usuario administracion es el rol de solo consulta; si una cuenta tuviera dos, manda el operativo
+00:07 +57: test/cliente_api_test.dart: Usuario roles ajenos al sistema se ignoran
+00:07 +58: loading test/configuracion_test.dart
+00:08 +58: test/configuracion_test.dart: en produccion la direccion de Keycloak se deduce del dominio origen sin ruta ni parametros
+00:08 +59: test/configuracion_test.dart: en produccion la direccion de Keycloak se deduce del dominio Keycloak en el subdominio auth.
+00:08 +60: test/configuracion_test.dart: en produccion la direccion de Keycloak se deduce del dominio los tres endpoints de OpenID Connect
+00:08 +61: test/configuracion_test.dart: en produccion la direccion de Keycloak se deduce del dominio Keycloak devuelve a la raiz de la app
+00:08 +62: test/configuracion_test.dart: otro dominio da otro Keycloak: nada esta escrito a mano
+00:08 +63: test/configuracion_test.dart: en desarrollo se usa la direccion definida al compilar, conservando el puerto
+00:08 +64: test/configuracion_test.dart: en localhost sin direccion definida, error claro en vez de adivinar
+00:08 +65: test/configuracion_test.dart: una direccion definida que no es http ni https se rechaza
+00:08 +66: test/configuracion_test.dart: la API se llama por ruta relativa, en el mismo origen
+00:08 +67: test/configuracion_test.dart: en el APK de cocina la direccion llega al compilar (D-48) con ORIGEN, todo se deduce como en la web
+00:08 +68: test/configuracion_test.dart: en el APK de cocina la direccion llega al compilar (D-48) sin ORIGEN, error claro en vez de adivinar
+00:08 +69: test/configuracion_test.dart: en el APK de cocina la direccion llega al compilar (D-48) un ORIGEN que no es http ni https se rechaza
+00:08 +70: test/configuracion_test.dart: en el APK de cocina la direccion llega al compilar (D-48) en desarrollo, contra el entorno local, Keycloak tambien se define
+00:09 +71: loading test/contenido_de_reporte_test.dart
+00:10 +71: test/contenido_de_reporte_test.dart: cada reporte lleva su nombre, y el periodo es el primer filtro
+00:10 +72: test/contenido_de_reporte_test.dart: un solo día se escribe como un día
+00:10 +73: test/contenido_de_reporte_test.dart: R1: los totales, el día por día con su total y el cruce con la fila de totales
+00:10 +74: test/contenido_de_reporte_test.dart: R2: el filtro de categoría se imprime; los más solicitados nunca incluyen los que no se vendieron
+00:10 +75: test/contenido_de_reporte_test.dart: R3: sin datos del cliente; si la lista se cortó, lo dice; un pedido sin número, con raya
+00:10 +76: test/contenido_de_reporte_test.dart: R4: el aviso de que no son cobros va primero, y cada tabla cierra con el total
+00:10 +77: test/contenido_de_reporte_test.dart: R5: la mediana del recorrido entero y cuántos pasaron los 15 minutos
+00:10 +78: loading test/disponibilidad_test.dart
+00:11 +78: test/disponibilidad_test.dart: la carta cambia en el lugar (D-67) agotar un producto lo cambia en su lista, avisa una vez y dice que cambió
+00:11 +79: test/disponibilidad_test.dart: la carta cambia en el lugar (D-67) un aviso repetido, o de un producto que no está, no cambia nada ni avisa
+00:11 +80: test/disponibilidad_test.dart: la carta cambia en el lugar (D-67) reponer lo vuelve a ofrecer
+00:11 +81: test/disponibilidad_test.dart: la carta cambia en el lugar (D-67) la disponibilidad de una carta recién leída se aplica toda junta, con un solo aviso
+00:11 +82: test/disponibilidad_test.dart: la carta cambia en el lugar (D-67) el producto cambia solo en su disponibilidad
+00:11 +83: test/disponibilidad_test.dart: la venta en curso con un producto que se agota (D-69) la venta se vuelve a dibujar cuando la carta cambia, sin perder lo que tiene
+00:11 +84: test/disponibilidad_test.dart: la venta en curso con un producto que se agota (D-69) lo agotado se lista, se señala y no deja confirmar, con lo que hay que quitar
+00:11 +85: test/disponibilidad_test.dart: la venta en curso con un producto que se agota (D-69) un extra que se agota también cuenta
+00:11 +86: test/disponibilidad_test.dart: la venta en curso con un producto que se agota (D-69) quitado lo agotado, la venta se confirma
+00:11 +87: test/disponibilidad_test.dart: la venta en curso con un producto que se agota (D-69) si se repone antes de confirmar, la venta vuelve a estar lista
+00:11 +88: test/disponibilidad_test.dart: la venta en curso con un producto que se agota (D-69) la venta deja de escuchar a la carta al cerrarse
+00:11 +89: test/disponibilidad_test.dart: las ventanas abiertas también se enteran la pizza a medio armar: un sabor elegido que se agota no deja agregarla
+00:11 +90: test/disponibilidad_test.dart: las ventanas abiertas también se enteran un extra elegido que se agota pide quitarlo
+00:11 +91: test/disponibilidad_test.dart: las ventanas abiertas también se enteran la venta directa de bebidas no cobra una bebida que se agotó
+00:11 +92: test/disponibilidad_test.dart: las ventanas abiertas también se enteran lo que se agrega a un pedido tampoco
+00:11 +93: test/disponibilidad_test.dart: una categoría entera (D-70) agotar todas las pizzas las cambia de una vez, avisa una sola vez y dice cuántas
+00:11 +94: test/disponibilidad_test.dart: una categoría entera (D-70) si ya estaban así, no cambia nada ni avisa
+00:11 +95: test/disponibilidad_test.dart: una categoría entera (D-70) reponer las vuelve a ofrecer a todas
+00:11 +96: test/disponibilidad_test.dart: una categoría entera (D-70) los textos: todas las pizzas, todos los extras
+00:12 +97: loading test/historial_test.dart
+00:13 +97: test/historial_test.dart: abre con los pedidos de hoy, del mas nuevo al mas viejo, de a 20
+00:15 +98: test/historial_test.dart: las paginas siguen con los mismos filtros
+00:16 +99: test/historial_test.dart: busca con los filtros elegidos: estado, modalidad, numero y cliente
+00:17 +100: test/historial_test.dart: el numero solo acepta cifras, y del 1 al 9999
+00:18 +101: test/historial_test.dart: cambiar el periodo busca de nuevo
+00:18 +102: test/historial_test.dart: sin resultados, lo dice
+00:18 +103: test/historial_test.dart: al tocar un pedido se ven sus lineas y cada cambio de estado, con el motivo
+00:19 +104: test/historial_test.dart: si el servidor manda el celular (Recepcion), el detalle lo muestra
+00:19 +105: test/historial_test.dart: en el celular, el pedido se abre a pantalla completa
+00:20 +106: test/historial_test.dart: RNF-04: sin desplazamiento horizontal el historial a 1366 × 768
+00:20 +107: test/historial_test.dart: RNF-04: sin desplazamiento horizontal el historial a 768 × 1024
+00:20 +108: test/historial_test.dart: RNF-04: sin desplazamiento horizontal el historial a 375 × 812
+00:21 +109: loading test/identidad_test.dart
+00:22 +109: test/identidad_test.dart: el tema es claro, con el rojo ladrillo y el amarillo suave; los colores puros, solo en el logo
+00:22 +110: test/identidad_test.dart: el tema el texto sobre el crema y sobre las tarjetas blancas se lee de sobra (al menos 7 a 1)
+00:22 +111: test/identidad_test.dart: el tema la letra blanca sobre el rojo de los botones cumple el mínimo para texto normal
+00:22 +112: test/identidad_test.dart: el tema los precios, con letra oscura sobre el amarillo suave, se leen de sobra
+00:22 +113: test/identidad_test.dart: el tema la barra superior roja: el título, el nombre y "Cerrar sesión", en blanco
+00:22 +114: test/identidad_test.dart: el tema el rojo de los botones de contorno y de los enlaces se lee sobre el crema
+00:22 +115: test/identidad_test.dart: el tema las franjas de aviso se leen: canal caído sobre amarillo, sonido apagado sobre rojo suave
+00:22 +116: test/identidad_test.dart: el tema el texto secundario y los errores cumplen el mínimo para texto normal
+00:22 +117: test/identidad_test.dart: el tema la etiqueta Demorado (CA-10.2) se lee: letra blanca de 13 px sobre el rojo de error
+00:22 +118: test/identidad_test.dart: el tema el botón de Terminar venta lleva texto blanco grande, que así cumple el mínimo
+00:22 +119: test/identidad_test.dart: el logo en la pantalla de acceso, con el nombre del local
+00:24 +120: test/identidad_test.dart: el logo en la barra de cada rol
+00:24 +121: test/identidad_test.dart: el logo la pantalla de acceso cabe en un celular angosto
+00:24 +122: test/identidad_test.dart: el logo la portada nombra solo el local piloto (D-03)
+00:24 +123: loading test/pantalla_administracion_test.dart
+00:26 +123: test/pantalla_administracion_test.dart: abre en Pedidos con la ultima semana, y solo consulta ese reporte
+00:28 +124: test/pantalla_administracion_test.dart: cada pestaña lleva como título el nombre de su reporte
+00:30 +125: test/pantalla_administracion_test.dart: un atajo cambia el periodo y vuelve a consultar
+00:30 +126: test/pantalla_administracion_test.dart: cada pestaña consulta al abrirse, con el mismo periodo
+00:31 +127: test/pantalla_administracion_test.dart: si no se vendió nada, no hay «más solicitados» con cero
+00:32 +128: test/pantalla_administracion_test.dart: cambiar el periodo vuelve a consultar las pestañas abiertas, no las otras
+00:32 +129: test/pantalla_administracion_test.dart: si la consulta falla, dice por qué y se puede reintentar
+00:32 +130: test/pantalla_administracion_test.dart: Otras fechas controla las fechas como el servidor, antes de consultar
+00:33 +131: test/pantalla_administracion_test.dart: la pestaña Historial trae sus propios filtros, con sus fechas
+00:34 +132: test/pantalla_administracion_test.dart: El PDF cada reporte se descarga con lo que se ve, quién lo generó y cuándo
+00:35 +133: test/pantalla_administracion_test.dart: El PDF si el PDF no se puede armar, lo dice y no descarga nada
+00:35 +134: test/pantalla_administracion_test.dart: El PDF donde no hay cómo descargar, no hay botón
+00:36 +135: test/pantalla_administracion_test.dart: RNF-04: sin desplazamiento horizontal cada pestaña a 1366 × 768
+00:37 +136: test/pantalla_administracion_test.dart: RNF-04: sin desplazamiento horizontal cada pestaña a 768 × 1024
+00:38 +137: test/pantalla_administracion_test.dart: en el celular, las pestañas se deslizan y el contenido cabe
+00:39 +138: loading test/pantalla_cocina_test.dart
+00:41 +138: test/pantalla_cocina_test.dart: los estados de la pantalla cargando, y luego la cola
+00:43 +139: test/pantalla_cocina_test.dart: los estados de la pantalla sin pedidos lo dice, en vez de una pantalla en blanco
+00:43 +140: test/pantalla_cocina_test.dart: los estados de la pantalla si la API falla, el mensaje y Reintentar
+00:43 +141: test/pantalla_cocina_test.dart: los estados de la pantalla se conecta al canal al abrir y lo cierra al salir
+00:43 +142: test/pantalla_cocina_test.dart: lo que muestra cada pedido número, cliente, para llevar, las pizzas con mitades y extras, las bebidas aparte y la observación
+00:43 +143: test/pantalla_cocina_test.dart: lo que muestra cada pedido en orden de llegada: el que más espera va primero
+00:43 +144: test/pantalla_cocina_test.dart: lo que muestra cada pedido en la computadora van varias columnas; en el celular, una, sin desbordes
+00:44 +145: test/pantalla_cocina_test.dart: empezar y marcar listo Empezar lo pasa a en preparación; Listo lo saca de la cola
+00:44 +146: test/pantalla_cocina_test.dart: empezar y marcar listo mientras el cambio viaja, el botón espera: dos toques no son dos cambios
+00:44 +147: test/pantalla_cocina_test.dart: empezar y marcar listo si otro lo cambió antes (409), avisa y relee la cola
+00:44 +148: test/pantalla_cocina_test.dart: en vivo un pedido nuevo aparece solo, al final, marcado "Nuevo", y suena el timbre
+00:44 +149: test/pantalla_cocina_test.dart: en vivo el mismo aviso dos veces no duplica el pedido ni suena dos veces
+00:45 +150: test/pantalla_cocina_test.dart: en vivo un pedido que ya nace listo (solo bebidas) no entra a la cola
+00:45 +151: test/pantalla_cocina_test.dart: en vivo si otro dispositivo lo empieza, la tarjeta se actualiza sola
+00:45 +152: test/pantalla_cocina_test.dart: en vivo si recepción lo cancela, sale de la cola y cocina se entera
+00:45 +153: test/pantalla_cocina_test.dart: en vivo al reconectarse, relee la cola: pudo perderse algún aviso
+00:45 +154: test/pantalla_cocina_test.dart: el canal caído (CA-03.2, D-45) si el canal no entra en 5 s, la banda lo dice; al entrar, se va y la cola se relee
+00:45 +155: test/pantalla_cocina_test.dart: el canal caído (CA-03.2, D-45) un corte en vivo: la banda al segundo, y Recargar trae la cola sin recargar la página
+00:45 +156: test/pantalla_cocina_test.dart: el canal caído (CA-03.2, D-45) con el canal caído se sigue trabajando: Empezar va por la API
+00:46 +157: test/pantalla_cocina_test.dart: el canal caído (CA-03.2, D-45) sin red del dispositivo, la banda aparece en el acto
+00:46 +158: test/pantalla_cocina_test.dart: el canal caído (CA-03.2, D-45) en el celular, a 320 px, la banda no desborda nada
+00:46 +159: test/pantalla_cocina_test.dart: el sonido apagado al entrar (hallazgo de la prueba del autor, tarjeta 07) si el navegador todavía no deja sonar, una franja lo dice
+00:46 +160: test/pantalla_cocina_test.dart: el sonido apagado al entrar (hallazgo de la prueba del autor, tarjeta 07) en cuanto el sonido se activa, la franja se va
+00:46 +161: test/pantalla_cocina_test.dart: el sonido apagado al entrar (hallazgo de la prueba del autor, tarjeta 07) con el sonido activo, o donde no hay cómo sonar, no hay franja
+00:46 +162: test/pantalla_cocina_test.dart: el sonido apagado al entrar (hallazgo de la prueba del autor, tarjeta 07) en el celular, a 320 px, la franja no desborda nada
+00:46 +163: test/pantalla_cocina_test.dart: el número del día y lo agregado (D-35, D-37) un pedido anterior al número del día muestra su identificador
+00:46 +164: test/pantalla_cocina_test.dart: el número del día y lo agregado (D-35, D-37) Empezar y Listo mandan la versión del pedido que se ve
+00:46 +165: test/pantalla_cocina_test.dart: el número del día y lo agregado (D-35, D-37) si recepción le agregó algo que no se veía (409 PEDIDO_CAMBIADO), avisa y relee
+00:47 +166: test/pantalla_cocina_test.dart: el número del día y lo agregado (D-35, D-37) lo agregado llega en vivo: la tarjeta se actualiza, se marca y suena
+00:47 +167: test/pantalla_cocina_test.dart: el número del día y lo agregado (D-35, D-37) lo agregado a un pedido que no está en la cola no hace nada
+00:47 +168: test/pantalla_cocina_test.dart: la señal de demora (RF-10, CA-10.2, D-84) a los 14:59 todavía no; a los 15:01 sí, esté pendiente o en preparación
+00:47 +169: test/pantalla_cocina_test.dart: la señal de demora (RF-10, CA-10.2, D-84) aparece sola al pasar los 15 minutos, sin recargar ni tocar nada
+00:47 +170: test/pantalla_cocina_test.dart: la señal de demora (RF-10, CA-10.2, D-84) el orden de la cola no cambia: sigue siendo por llegada
+00:47 +171: test/pantalla_cocina_test.dart: la señal de demora (RF-10, CA-10.2, D-84) en el celular, la etiqueta entra sin desbordar la tarjeta
+00:47 +172: test/pantalla_cocina_test.dart: el sonido en una tableta la barra no desborda: el sonido queda como ícono
+00:47 +173: test/pantalla_cocina_test.dart: el sonido viene activado: se enciende solo con el primer toque en la pantalla, y la barra lo muestra
+00:47 +174: test/pantalla_cocina_test.dart: el sonido "Activar sonido" lo habilita con un toque, y después queda el ícono
+00:47 +175: test/pantalla_cocina_test.dart: en el APK de cocina (D-50) la pantalla queda encendida mientras la cola está abierta y se suelta al cerrarla
+00:47 +176: test/pantalla_cocina_test.dart: en el APK de cocina (D-50) un pedido nuevo suena sin que nadie haya tocado la pantalla, y no hay franja
+00:48 +177: test/pantalla_cocina_test.dart: RNF-04: a 1366 × 768 y a 768 × 1024, sin desplazamiento horizontal la cola, a 1366 × 768, también con la banda y la franja
+00:48 +178: test/pantalla_cocina_test.dart: RNF-04: a 1366 × 768 y a 768 × 1024, sin desplazamiento horizontal la cola, a 768 × 1024, también con la banda y la franja
+00:48 +179: test/pantalla_cocina_test.dart: el panel Carta (RF-13, D-68) abre lo de cocina por categoría, sin las bebidas, y marca una pizza agotada
+00:48 +180: test/pantalla_cocina_test.dart: el panel Carta (RF-13, D-68) mientras guarda, ese interruptor espera
+00:49 +181: test/pantalla_cocina_test.dart: el panel Carta (RF-13, D-68) si falla, queda como estaba y dice por qué
+00:49 +182: test/pantalla_cocina_test.dart: el panel Carta (RF-13, D-68) lo que marca otra pantalla mueve el interruptor con el panel abierto
+00:49 +183: test/pantalla_cocina_test.dart: el panel Carta (RF-13, D-68) la carta se lee la primera vez; si falló, se vuelve a intentar al abrir de nuevo
+00:49 +184: test/pantalla_cocina_test.dart: el panel Carta (RF-13, D-68) a 360 × 780 (el APK y la tableta), sin desplazamiento horizontal
+00:50 +185: test/pantalla_cocina_test.dart: el panel Carta (RF-13, D-68) a 768 × 1024 (el APK y la tableta), sin desplazamiento horizontal
+00:50 +186: test/pantalla_cocina_test.dart: agotar una categoría entera (D-70, D-71) pide confirmación: si se cancela, no cambia nada
+00:50 +187: test/pantalla_cocina_test.dart: agotar una categoría entera (D-70, D-71) confirmado, agota todas las pizzas de una vez y el botón pasa a Reponer todas
+00:50 +188: test/pantalla_cocina_test.dart: agotar una categoría entera (D-70, D-71) si falla, nada cambia y el panel dice por qué
+00:51 +189: test/pantalla_cocina_test.dart: agotar una categoría entera (D-70, D-71) lo que otra pantalla agota entero mueve los interruptores
+00:51 +190: loading test/pantalla_recepcion_test.dart
+00:52 +190: test/pantalla_recepcion_test.dart: los cuatro estados cargando
+00:55 +191: test/pantalla_recepcion_test.dart: los cuatro estados error: el mensaje del servidor, y reintentar vuelve a pedir
+00:55 +192: test/pantalla_recepcion_test.dart: los cuatro estados carta vacía: lo dice, en vez de una pantalla en blanco
+00:55 +193: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla todo a la vista: el cliente, las pizzas, las bebidas y el pedido con la observación y el total
+00:56 +194: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla en la computadora (1366 × 630), el formulario ocupa la pantalla sin desplazarse
+00:56 +195: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla en la computadora (1536 × 730), el formulario ocupa la pantalla sin desplazarse
+00:56 +196: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla en la computadora (1920 × 950), el formulario ocupa la pantalla sin desplazarse
+00:56 +197: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla en la computadora (1280 × 640), el formulario ocupa la pantalla sin desplazarse
+00:57 +198: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla a 1024 × 640 las seis bebidas no entran en dos filas: el formulario se desplaza, con el pedido al lado
+00:57 +199: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla en una ventana muy baja, el formulario se desplaza en vez de apretarse
+00:57 +200: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla con muchas pizzas se desplaza solo su lista; "Agregar otra pizza" y las bebidas siguen a la vista
+01:01 +201: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla en el celular, al enviar, el formulario vuelve arriba
+01:02 +202: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla en el modal, los extras están a la vista sin bajar hasta después de las pizzas
+01:03 +203: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla "comer aquí o para llevar" no trae una opción marcada; se marca una sola
+01:03 +204: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla para llevar sugiere pedir el celular
+01:04 +205: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla una venta completa: el cuerpo exacto que se envía, el aviso con el número y el formulario limpio
+01:05 +206: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla el aviso de la venta se cierra solo, o antes con la X
+01:06 +207: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla confirmar sin lo necesario dice qué falta y no envía nada
+01:07 +208: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla solo bebidas no es un pedido: sugiere "Vender bebidas" (D-38)
+01:07 +209: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla un celular que no es boliviano se marca en el campo y no se envía
+01:08 +210: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla cancelar la venta pregunta antes de borrar
+01:09 +211: test/pantalla_recepcion_test.dart: el formulario en una sola pantalla sin el envío a cocina, Confirmar y Vender bebidas se ven deshabilitados
+01:09 +212: test/pantalla_recepcion_test.dart: las pizzas y su modal entera por defecto; el botón dice qué falta y después tiene un solo precio
+01:09 +213: test/pantalla_recepcion_test.dart: las pizzas y su modal mitad y mitad: cada sabor muestra la mitad de su precio y las mitades se marcan 1 y 2
+01:10 +214: test/pantalla_recepcion_test.dart: las pizzas y su modal en mitad y mitad, una pizza que se vende solo entera se ve pero no se elige (D-39)
+01:10 +215: test/pantalla_recepcion_test.dart: las pizzas y su modal una pizza agotada no responde
+01:11 +216: test/pantalla_recepcion_test.dart: las pizzas y su modal cerrar el modal no agrega nada
+01:11 +217: test/pantalla_recepcion_test.dart: las pizzas y su modal tocar una línea la abre para corregirla, y "Quitar esta pizza" la saca
+01:12 +218: test/pantalla_recepcion_test.dart: las pizzas y su modal − y + de una línea cambian su cantidad, y en cero la línea sale
+01:12 +219: test/pantalla_recepcion_test.dart: las pizzas y su modal la misma pizza agregada dos veces queda en una sola línea
+01:13 +220: test/pantalla_recepcion_test.dart: enviar la venta mientras viaja dice "Enviando" y no se puede tocar dos veces
+01:14 +221: test/pantalla_recepcion_test.dart: enviar la venta un producto agotado: la venta queda como estaba y el mensaje dice cuál
+01:15 +222: test/pantalla_recepcion_test.dart: enviar la venta sin conexión la venta sigue ahí, y al reintentar se envía
+01:15 +223: test/pantalla_recepcion_test.dart: enviar la venta si la carta cambió, dice el total correcto y que no se guardó nada
+01:16 +224: test/pantalla_recepcion_test.dart: la venta directa de bebidas (D-38) sin nombre ni preguntas: cobra, y el aviso dice que se registró
+01:16 +225: test/pantalla_recepcion_test.dart: la venta directa de bebidas (D-38) no toca la venta que se estaba armando
+01:17 +226: test/pantalla_recepcion_test.dart: la venta directa de bebidas (D-38) si falla, las bebidas quedan elegidas y dice por qué
+01:18 +227: test/pantalla_recepcion_test.dart: la venta directa de bebidas (D-38) cerrarla no vende nada
+01:18 +228: test/pantalla_recepcion_test.dart: según el ancho en la computadora, el pedido va a la derecha y la venta no pasa de 1280 px
+01:18 +229: test/pantalla_recepcion_test.dart: según el ancho en el celular: el total y Confirmar quedan abajo, y el modal ocupa toda la pantalla
+01:19 +230: test/pantalla_recepcion_test.dart: según el ancho en 320 px, el más angosto, nada se desborda
+01:20 +231: test/pantalla_recepcion_test.dart: RNF-03: un pedido en tres pasos (D-60) el cliente, los productos y confirmar, en la misma pantalla: cada toque cae en su sección
+01:20 +232: test/pantalla_recepcion_test.dart: RNF-04: a 1366 × 768 y a 768 × 1024, sin desplazamiento horizontal la venta de punta a punta, a 1366 × 768
+01:21 +233: test/pantalla_recepcion_test.dart: RNF-04: a 1366 × 768 y a 768 × 1024, sin desplazamiento horizontal la venta de punta a punta, a 768 × 1024
+01:22 +234: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) cocina agota una pizza: la venta la apaga sin empezar de nuevo, y un aviso lo dice
+01:23 +235: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) cocina la repone: vuelve a ofrecerse, y el aviso lo dice
+01:23 +236: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) una bebida que agota otra pantalla de recepción se apaga igual, sin aviso
+01:23 +237: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) una venta en curso con la bebida que se agota: la marca y no confirma hasta quitarla (D-69)
+01:24 +238: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) una pizza de la venta que se agota: su línea se marca y no confirma
+01:25 +239: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) al volver el canal después de un corte, relee la carta y aplica lo agotado
+01:25 +240: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) el botón Carta abre el panel, y lo que se marca ahí se apaga en la venta
+01:26 +241: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) si el servidor responde 409 PRODUCTO_NO_DISPONIBLE, la carta lo marca y la venta lo señala
+01:26 +242: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) RNF-04: el panel Carta a 1366 × 768, sin desplazamiento horizontal
+01:27 +243: test/pantalla_recepcion_test.dart: la disponibilidad de los productos (RF-13) RNF-04: el panel Carta a 768 × 1024, sin desplazamiento horizontal
+01:27 +244: test/pantalla_recepcion_test.dart: una categoría entera (D-70, D-71) cocina agota todas las pizzas: un solo aviso, la banda y Agregar pizza apagado
+01:27 +245: test/pantalla_recepcion_test.dart: una categoría entera (D-70, D-71) al reponerlas, la banda se va y Agregar pizza vuelve
+01:28 +246: test/pantalla_recepcion_test.dart: una categoría entera (D-70, D-71) el panel de recepción agota todas las bebidas, con confirmación, y no ofrece las pizzas (D-76)
+01:28 +247: test/pantalla_recepcion_test.dart: una categoría entera (D-70, D-71) RNF-04: la banda sin pizzas a 1366 × 768
+01:28 +248: test/pantalla_recepcion_test.dart: una categoría entera (D-70, D-71) RNF-04: la banda sin pizzas a 768 × 1024
+01:29 +249: loading test/pdf_de_reporte_test.dart
+01:30 +249: test/pdf_de_reporte_test.dart: debajo del título: los filtros, quién lo generó y la fecha y hora de impresión
+01:30 +250: test/pdf_de_reporte_test.dart: el nombre del archivo dice qué reporte es y de qué fechas
+01:30 +251: test/pdf_de_reporte_test.dart: los cinco reportes se arman, con la letra de la app adentro, sin letras en blanco y con su autor
+01:31 +252: test/pdf_de_reporte_test.dart: un periodo largo sigue en otra página
+01:31 +253: test/pdf_de_reporte_test.dart: comprimido, como se descarga, también se arma
+01:31 +254: loading test/pedidos_de_recepcion_test.dart
+01:33 +254: test/pedidos_de_recepcion_test.dart: la lógica en vivo (PedidosEnVivo) lee los activos: los listos primero, después los de cocina, cada grupo por llegada
+01:33 +255: test/pedidos_de_recepcion_test.dart: la lógica en vivo (PedidosEnVivo) un pedido nuevo entra; el mismo aviso dos veces no lo duplica; una venta directa no entra
+01:33 +256: test/pedidos_de_recepcion_test.dart: la lógica en vivo (PedidosEnVivo) cuando cocina lo marca listo, lo avisa una vez; entregado o cancelado, sale
+01:33 +257: test/pedidos_de_recepcion_test.dart: la lógica en vivo (PedidosEnVivo) lo agregado reemplaza al pedido, y al reconectarse relee la lista
+01:33 +258: test/pedidos_de_recepcion_test.dart: las dos pestañas Nueva venta y Pedidos, con cuántos hay y cuántos están listos
+01:35 +259: test/pedidos_de_recepcion_test.dart: las dos pestañas ir a Pedidos y volver no pierde la venta a medio armar
+01:36 +260: test/pedidos_de_recepcion_test.dart: las dos pestañas la barra no desborda en ningún ancho, con las pestañas debajo o en la barra
+01:37 +261: test/pedidos_de_recepcion_test.dart: las dos pestañas sin pedidos lo dice, en vez de una pantalla en blanco
+01:38 +262: test/pedidos_de_recepcion_test.dart: las dos pestañas cargando: lo dice mientras la lectura viaja, y después muestra los pedidos
+01:38 +263: test/pedidos_de_recepcion_test.dart: las dos pestañas error: el mensaje del servidor, y Reintentar vuelve a leer
+01:38 +264: test/pedidos_de_recepcion_test.dart: RNF-04: a 1366 × 768 y a 768 × 1024, sin desplazamiento horizontal los pedidos, a 1366 × 768
+01:39 +265: test/pedidos_de_recepcion_test.dart: RNF-04: a 1366 × 768 y a 768 × 1024, sin desplazamiento horizontal los pedidos, a 768 × 1024
+01:40 +266: test/pedidos_de_recepcion_test.dart: el canal caído (CA-03.2, D-45) la banda está sobre las dos pestañas: también en Nueva venta, donde no llegaría el aviso de listo
+01:40 +267: test/pedidos_de_recepcion_test.dart: el canal caído (CA-03.2, D-45) Recargar vuelve a leer los pedidos y no toca la venta que se estaba armando
+01:40 +268: test/pedidos_de_recepcion_test.dart: el canal caído (CA-03.2, D-45) cuando el canal vuelve, la banda se va sola
+01:41 +269: test/pedidos_de_recepcion_test.dart: el sonido apagado al entrar (tarjeta 07) la franja está sobre las dos pestañas hasta que el sonido se activa
+01:41 +270: test/pedidos_de_recepcion_test.dart: lo que muestra cada pedido número del día, cliente, para llevar, celular, líneas, lo agregado con su hora, total y estado
+01:41 +271: test/pedidos_de_recepcion_test.dart: lo que muestra cada pedido el listo ofrece Entregar, Llamar y Agregar bebida; el pendiente, Agregar y Cancelar; el que cocina ya empezó, solo Agregar (D-41)
+01:42 +272: test/pedidos_de_recepcion_test.dart: lo que muestra cada pedido en el celular, una columna y sin desbordes
+01:42 +273: test/pedidos_de_recepcion_test.dart: la señal de demora (RF-10, CA-10.2, D-84) solo un pedido en cocina, y solo al superar los 15 minutos
+01:42 +274: test/pedidos_de_recepcion_test.dart: la señal de demora (RF-10, CA-10.2, D-84) en Pedidos: a los 14:59 no, a los 15:01 sí; el listo, nunca
+01:42 +275: test/pedidos_de_recepcion_test.dart: la señal de demora (RF-10, CA-10.2, D-84) aparece sola al pasar los 15 minutos, y se va cuando cocina lo marca listo
+01:43 +276: test/pedidos_de_recepcion_test.dart: la señal de demora (RF-10, CA-10.2, D-84) en el celular, la etiqueta entra sin desbordar la tarjeta
+01:43 +277: test/pedidos_de_recepcion_test.dart: cuando cocina lo marca listo (RF-04) suena, avisa quién, cuenta en la pestaña y lo dice el título del navegador
+01:43 +278: test/pedidos_de_recepcion_test.dart: entregar (RF-05) manda la versión que se ve, sale de la lista y el título vuelve
+01:44 +279: test/pedidos_de_recepcion_test.dart: entregar (RF-05) si se le agregó algo que no se veía (409 PEDIDO_CAMBIADO), avisa y relee
+01:44 +280: test/pedidos_de_recepcion_test.dart: cancelar, con motivo (RF-09, D-33) con un motivo rápido
+01:44 +281: test/pedidos_de_recepcion_test.dart: cancelar, con motivo (RF-09, D-33) con otro motivo escrito; y "Volver" no cancela nada
+01:45 +282: test/pedidos_de_recepcion_test.dart: cancelar, con motivo (RF-09, D-33) si cocina lo empezó justo antes (409), lo dice, relee y ya no ofrece Cancelar (D-41)
+01:45 +283: test/pedidos_de_recepcion_test.dart: llamar (D-31) muestra el número grande, lo marca o lo copia
+01:46 +284: test/pedidos_de_recepcion_test.dart: agregar a un pedido ya enviado (RF-14, D-37) a uno en cocina: una pizza y una bebida, con el cuerpo exacto y el total nuevo
+01:47 +285: test/pedidos_de_recepcion_test.dart: agregar a un pedido ya enviado (RF-14, D-37) a uno listo: solo bebidas, y lo dice
+01:47 +286: test/pedidos_de_recepcion_test.dart: agregar a un pedido ya enviado (RF-14, D-37) si mientras tanto cocina lo marcó listo, lo explica y lo elegido queda
+01:48 +287: loading test/pkce_test.dart
+01:49 +287: test/pkce_test.dart: RFC 7636: los 32 bytes del apendice B dan su verificador
+01:49 +288: test/pkce_test.dart: RFC 7636: el verificador del apendice B da su desafio S256
+01:49 +289: test/pkce_test.dart: el verificador mide 43 caracteres y solo usa el alfabeto base64url
+01:49 +290: test/pkce_test.dart: dos verificadores seguidos nunca son iguales
+01:49 +291: test/pkce_test.dart: con el mismo generador se obtiene lo mismo: las pruebas son reproducibles
+01:49 +292: loading test/reportes_test.dart
+01:50 +292: test/reportes_test.dart: las fechas se leen como las da la API y como se escriben en el local
+01:50 +293: test/reportes_test.dart: las fechas una fecha que no existe en el calendario no se acepta
+01:50 +294: test/reportes_test.dart: las fechas se escriben para la API y para la persona
+01:50 +295: test/reportes_test.dart: el periodo cuenta los dos extremos y lista cada día
+01:50 +296: test/reportes_test.dart: el periodo pone los mismos limites que el servidor: desde no pasa a hasta, y hasta 92 dias
+01:50 +297: test/reportes_test.dart: el periodo los atajos, contados desde hoy
+01:50 +298: test/reportes_test.dart: los reportes se leen de la API R1: por dia, el cruce y los totales
+01:50 +299: test/reportes_test.dart: los reportes se leen de la API R2: las unidades, que pueden traer media pizza
+01:50 +300: test/reportes_test.dart: los reportes se leen de la API R3: el porcentaje, los motivos y la lista sin datos del cliente
+01:50 +301: test/reportes_test.dart: los reportes se leen de la API R4: el dinero pasa a centavos sin perder nada
+01:50 +302: test/reportes_test.dart: los reportes se leen de la API R5: los tramos en orden, y la duracion para leerla
+01:50 +303: test/reportes_test.dart: los reportes se leen de la API un tramo por el que no paso ningun pedido llega sin mediana
+01:50 +304: test/reportes_test.dart: los reportes se leen de la API el historial: la venta directa se reconoce por no tener cliente
+01:50 +305: test/reportes_test.dart: los reportes se leen de la API los filtros del historial: solo lo que se uso, siempre en el mismo orden
+01:50 +306: test/reportes_test.dart: ReportesDeLaApi cada reporte va a su ruta con el periodo
+01:50 +307: test/reportes_test.dart: ReportesDeLaApi el historial con sus filtros, y un pedido por su id
+01:50 +308: test/reportes_test.dart: sin API, cada consulta falla con un mensaje
+01:50 +309: loading test/segun_rol_test.dart
+01:52 +309: test/segun_rol_test.dart: mientras el servidor responde, muestra que esta verificando
+01:53 +310: test/segun_rol_test.dart: recepcion va a la pantalla de recepcion, con su nombre
+01:54 +311: test/segun_rol_test.dart: cocina va a la pantalla de cocina
+01:54 +312: test/segun_rol_test.dart: administracion va a la pantalla de Administracion, que consulta los reportes
+01:54 +313: test/segun_rol_test.dart: recepcion abre el historial desde Pedidos; se abre encima y se vuelve
+01:55 +314: test/segun_rol_test.dart: cocina no tiene historial ni reportes
+01:55 +315: test/segun_rol_test.dart: el error de la API se muestra con su mensaje y se puede reintentar
+01:56 +316: test/segun_rol_test.dart: una cuenta sin rol del sistema no entra a ninguna pantalla
+01:56 +317: test/segun_rol_test.dart: cerrar sesion desde la pantalla del rol avisa a quien corresponde
+01:56 +318: test/segun_rol_test.dart: en el celular, salir queda como icono
+01:56 +319: test/segun_rol_test.dart: en el APK de cocina (D-48) una cuenta de recepcion ve que la app es para cocina y puede salir
+01:56 +320: test/segun_rol_test.dart: en el APK de cocina (D-48) una cuenta de Administracion tambien va a la web
+01:56 +321: test/segun_rol_test.dart: en el APK de cocina (D-48) cocina entra a su pantalla, igual que en la web
+01:56 +322: test/segun_rol_test.dart: en el APK de cocina (D-48) la pantalla encendida es de la cola de cocina: el aviso de recepcion no la pide
+01:56 +323: test/segun_rol_test.dart: en el APK de cocina (D-48) el aviso cabe en un celular angosto
+01:56 +324: loading test/servicio_sesion_test.dart
+01:58 +324: test/servicio_sesion_test.dart: ida a Keycloak al abrir la app sin codigo, pregunta en silencio (prompt=none)
+01:58 +325: test/servicio_sesion_test.dart: ida a Keycloak iniciar sesion manda todos los parametros de PKCE y no pide silencio
+01:58 +326: test/servicio_sesion_test.dart: ida a Keycloak el verificador nunca viaja en la direccion: solo su huella
+01:58 +327: test/servicio_sesion_test.dart: regreso desde Keycloak con codigo y state correctos: canjea el codigo y entra
+01:58 +328: test/servicio_sesion_test.dart: regreso desde Keycloak despues de entrar no queda nada en sessionStorage ni el codigo en la barra
+01:58 +329: test/servicio_sesion_test.dart: regreso desde Keycloak con un state distinto: no canjea nada y avisa
+01:58 +330: test/servicio_sesion_test.dart: regreso desde Keycloak un codigo sin state guardado (otra pestana, otro navegador) se descarta
+01:58 +331: test/servicio_sesion_test.dart: regreso desde Keycloak login_required no es un error: solo significa que no habia sesion
+01:58 +332: test/servicio_sesion_test.dart: regreso desde Keycloak otro error de Keycloak se muestra
+01:58 +333: test/servicio_sesion_test.dart: regreso desde Keycloak si Keycloak rechaza el canje: sin sesion y con mensaje
+01:58 +334: test/servicio_sesion_test.dart: regreso desde Keycloak sin conexion: mensaje de red, no un error sin explicar
+01:58 +335: test/servicio_sesion_test.dart: renovacion y cierre renovar pide un token nuevo con el de renovacion
+01:58 +336: test/servicio_sesion_test.dart: renovacion y cierre si la renovacion falla, vuelve al acceso avisando que la sesion expiro
+01:58 +337: test/servicio_sesion_test.dart: renovacion y cierre una sesion que el servidor rechaza vuelve al acceso, avisa y olvida los tokens (D-46)
+01:58 +338: test/servicio_sesion_test.dart: renovacion y cierre cerrar sesion cierra tambien la de Keycloak y olvida el token
+01:58 +339: test/servicio_sesion_test.dart: con el autorizador del APK (D-49) al abrir queda en el acceso, sin mensaje y sin pedir nada
+01:58 +340: test/servicio_sesion_test.dart: con el autorizador del APK (D-49) canjea el código con la dirección de la app y el verificador que trajo AppAuth
+01:58 +341: test/servicio_sesion_test.dart: con el autorizador del APK (D-49) si la persona se vuelve atrás, queda en el acceso sin mensaje de error
+01:58 +342: test/servicio_sesion_test.dart: con el autorizador del APK (D-49) si Keycloak rechaza el canje, avisa
+01:58 +343: test/servicio_sesion_test.dart: con el autorizador del APK (D-49) cerrar sesión cierra la de Keycloak con el token de identidad y vuelve al acceso
+01:58 +344: test/servicio_sesion_test.dart: con el autorizador del APK (D-49) si Keycloak no llega a cerrar, la app sale igual y lo avisa
+01:58 +345: loading test/sonido_del_timbre_test.dart
+01:59 +345: test/sonido_del_timbre_test.dart: el archivo WAV tiene la cabecera de un WAV PCM de 16 bits, un canal, a 44 100 Hz
+01:59 +346: test/sonido_del_timbre_test.dart: el archivo WAV dura 0,58 s, como en la web: la segunda nota a los 0,18 s y cada una de 0,4 s
+01:59 +347: test/sonido_del_timbre_test.dart: el archivo WAV pesa poco: se arma una sola vez y se guarda en memoria
+01:59 +348: test/sonido_del_timbre_test.dart: el sonido suena fuerte y no se recorta: el pico queda entre 0,6 y 0,8
+01:59 +349: test/sonido_del_timbre_test.dart: el sonido empieza y termina en silencio, sin chasquidos
+01:59 +350: test/sonido_del_timbre_test.dart: el sonido son las notas de la web: primero 880 Hz y después 1318,5 Hz
+01:59 +351: test/sonido_del_timbre_test.dart: el sonido cada nota sube rápido y se apaga: a los 0,15 s la primera ya bajó a menos de un octavo
+01:59 +352: loading test/timbre_android_test.dart
+02:01 +352: test/timbre_android_test.dart: suena desde el arranque: siempre habilitado y nunca pendiente de un toque
+02:01 +353: test/timbre_android_test.dart: cada aviso reproduce las dos notas de la web
+02:01 +354: test/timbre_android_test.dart: las dos notas se arman una sola vez: lo que se prepara al abrir es lo que suena
+02:01 +355: test/timbre_android_test.dart: si el teléfono no puede sonar, no se cae nada: la cola sigue
 El timbre no pudo sonar: Exception: sin audio
 El timbre no pudo sonar: Exception: sin audio
-05:55 +356: test/timbre_android_test.dart: no hay franja de sonido apagado y la barra muestra que suena, sin botón
-05:57 +357: loading test/venta_test.dart
-05:58 +357: test/venta_test.dart: la tabla de la sección 6 1 Peperoni = 50
-05:58 +358: test/venta_test.dart: la tabla de la sección 6 1 mitad Salame, mitad Peperoni = (45 + 50) / 2 = 47,50
-05:58 +359: test/venta_test.dart: la tabla de la sección 6 1 mitad Salame, mitad Hawaiana = (45 + 50) / 2 = 47,50
-05:58 +360: test/venta_test.dart: la tabla de la sección 6 Criolla española se vende solo entera: ni como mitad ni con otra mitad (D-39)
-05:58 +361: test/venta_test.dart: la tabla de la sección 6 2 mitad Salame, mitad Peperoni = 95
-05:58 +362: test/venta_test.dart: la tabla de la sección 6 1 Hawaiana con extra queso = 50 + 8 = 58
-05:58 +363: test/venta_test.dart: la tabla de la sección 6 3 Choclo iguales con extra choclo = 3 × (45 + 5) = 150
-05:58 +364: test/venta_test.dart: la tabla de la sección 6 venta directa de 2 gaseosas = 36
-05:58 +365: test/venta_test.dart: la tabla de la sección 6 mitades del mismo sabor: rechazada
-05:58 +366: test/venta_test.dart: la tabla de la sección 6 la otra mitad no es una pizza: rechazada
-05:58 +367: test/venta_test.dart: la tabla de la sección 6 un extra que no es extra: rechazado
-05:58 +368: test/venta_test.dart: las pizzas son iguales si tienen los mismos sabores y extras mitad A / mitad B es la misma pizza que mitad B / mitad A
-05:58 +369: test/venta_test.dart: las pizzas son iguales si tienen los mismos sabores y extras con distintos extras, son pizzas distintas
-05:58 +370: test/venta_test.dart: las pizzas son iguales si tienen los mismos sabores y extras un extra repetido cuenta una vez
-05:58 +371: test/venta_test.dart: el formulario (D-36) empieza vacío y sin "para llevar" elegido: no hay una opción marcada de entrada
-05:58 +372: test/venta_test.dart: el formulario (D-36) la misma pizza agregada dos veces se junta en una línea, en cualquier orden de mitades
-05:58 +373: test/venta_test.dart: el formulario (D-36) 20 pizzas distintas en tres líneas: 8 Peperoni, 6 Hawaiana y 6 mitad y mitad
-05:58 +374: test/venta_test.dart: el formulario (D-36) − y + cambian la cantidad de una línea, y en cero la línea sale
-05:58 +375: test/venta_test.dart: el formulario (D-36) corregir una pizza la reemplaza en su lugar, y si quedó igual a otra, se juntan
-05:59 +376: test/venta_test.dart: el formulario (D-36) quitar una pizza
-05:59 +377: test/venta_test.dart: el formulario (D-36) una línea admite hasta 999 unidades, como la base
-05:59 +378: test/venta_test.dart: el formulario (D-36) las bebidas se suman con + y −, y en cero salen
-05:59 +379: test/venta_test.dart: el formulario (D-36) una bebida agotada no se suma, pero la que ya estaba se puede bajar
-05:59 +380: test/venta_test.dart: el formulario (D-36) el nombre admite hasta 120 caracteres y la observación hasta 240, como la base
-05:59 +381: test/venta_test.dart: el formulario (D-36) limpiar deja el formulario en blanco, sin "para llevar" elegido
-05:59 +382: test/venta_test.dart: el formulario (D-36) avisa a quien escucha en cada cambio
-05:59 +383: test/venta_test.dart: lo que falta para confirmar (las mismas reglas que el servidor) vacío: el nombre, para llevar o no, y una pizza, en el orden del formulario
-05:59 +384: test/venta_test.dart: lo que falta para confirmar (las mismas reglas que el servidor) completo: nada
-05:59 +385: test/venta_test.dart: lo que falta para confirmar (las mismas reglas que el servidor) un nombre de puros espacios no cuenta
-05:59 +386: test/venta_test.dart: lo que falta para confirmar (las mismas reglas que el servidor) el celular es opcional, pero si se escribe tiene que ser boliviano
-05:59 +387: test/venta_test.dart: lo que falta para confirmar (las mismas reglas que el servidor) solo bebidas no es un pedido: se venden con "Vender bebidas" (D-38)
-05:59 +388: test/venta_test.dart: el pedido que se envía (POST /api/v1/pedidos) las pizzas con su segunda mitad y sus extras, las bebidas y el total en bolivianos
-05:59 +389: test/venta_test.dart: el pedido que se envía (POST /api/v1/pedidos) sin celular ni observación viajan como nulos; el total conserva los centavos
-05:59 +390: test/venta_test.dart: la pizza del modal (ArmadoDePizza) empieza entera y sin sabor: falta elegirlo y no hay precio
-05:59 +391: test/venta_test.dart: la pizza del modal (ArmadoDePizza) entera: el sabor tocado es el sabor, y tocar otro lo cambia
-05:59 +392: test/venta_test.dart: la pizza del modal (ArmadoDePizza) mitad y mitad: el primero que se toca es la primera mitad y el segundo, la segunda
-05:59 +393: test/venta_test.dart: la pizza del modal (ArmadoDePizza) tocar una mitad elegida la quita; la segunda pasa a ser la primera
-05:59 +394: test/venta_test.dart: la pizza del modal (ArmadoDePizza) con las dos mitades elegidas, un tercer sabor reemplaza a la segunda
-05:59 +395: test/venta_test.dart: la pizza del modal (ArmadoDePizza) en mitad y mitad, una pizza solo entera no se elige; y al pasar a mitades se suelta (D-39)
-05:59 +396: test/venta_test.dart: la pizza del modal (ArmadoDePizza) pasar de mitad y mitad a entera se queda con el primer sabor
-05:59 +397: test/venta_test.dart: la pizza del modal (ArmadoDePizza) los extras se marcan y se desmarcan, y el precio es el de todas las que se agregan
-05:59 +398: test/venta_test.dart: la pizza del modal (ArmadoDePizza) una pizza o un extra agotados no se eligen
-05:59 +399: test/venta_test.dart: la pizza del modal (ArmadoDePizza) la cantidad va de 1 a 50: solo ataja un error de tipeo
-05:59 +400: test/venta_test.dart: la pizza del modal (ArmadoDePizza) para corregir, empieza con la pizza de la línea y su cantidad
-05:59 +401: test/venta_test.dart: la venta directa de bebidas (D-38) sin cliente, sin "para llevar" y sin observación
-05:59 +402: test/venta_test.dart: la venta directa de bebidas (D-38) vacía no se puede cobrar
-05:59 +403: test/venta_test.dart: la venta directa de bebidas (D-38) solo bebidas: ni pizzas ni agotadas
-05:59 +404: test/venta_test.dart: la carta separa pizzas, extras y bebidas; las pizzas y los extras, en orden alfabético sin mirar tildes
-05:59 +405: test/venta_test.dart: la carta las bebidas, como se piden: por tipo y, dentro, de la más chica a la más grande (D-74)
-05:59 +406: test/venta_test.dart: la carta una categoría desconocida se rechaza al leer la carta
-05:59 +407: test/venta_test.dart: la carta la imagen solo se busca con un nombre simple, junto a la app
-05:59 +408: All tests passed!
+02:01 +356: test/timbre_android_test.dart: no hay franja de sonido apagado y la barra muestra que suena, sin botón
+02:02 +357: loading test/venta_test.dart
+02:03 +357: test/venta_test.dart: la tabla de la sección 6 1 Peperoni = 50
+02:03 +358: test/venta_test.dart: la tabla de la sección 6 1 mitad Salame, mitad Peperoni = (45 + 50) / 2 = 47,50
+02:03 +359: test/venta_test.dart: la tabla de la sección 6 1 mitad Salame, mitad Hawaiana = (45 + 50) / 2 = 47,50
+02:03 +360: test/venta_test.dart: la tabla de la sección 6 Criolla española se vende solo entera: ni como mitad ni con otra mitad (D-39)
+02:03 +361: test/venta_test.dart: la tabla de la sección 6 2 mitad Salame, mitad Peperoni = 95
+02:03 +362: test/venta_test.dart: la tabla de la sección 6 1 Hawaiana con extra queso = 50 + 8 = 58
+02:03 +363: test/venta_test.dart: la tabla de la sección 6 3 Choclo iguales con extra choclo = 3 × (45 + 5) = 150
+02:03 +364: test/venta_test.dart: la tabla de la sección 6 venta directa de 2 gaseosas = 36
+02:03 +365: test/venta_test.dart: la tabla de la sección 6 mitades del mismo sabor: rechazada
+02:03 +366: test/venta_test.dart: la tabla de la sección 6 la otra mitad no es una pizza: rechazada
+02:03 +367: test/venta_test.dart: la tabla de la sección 6 un extra que no es extra: rechazado
+02:03 +368: test/venta_test.dart: las pizzas son iguales si tienen los mismos sabores y extras mitad A / mitad B es la misma pizza que mitad B / mitad A
+02:03 +369: test/venta_test.dart: las pizzas son iguales si tienen los mismos sabores y extras con distintos extras, son pizzas distintas
+02:03 +370: test/venta_test.dart: las pizzas son iguales si tienen los mismos sabores y extras un extra repetido cuenta una vez
+02:03 +371: test/venta_test.dart: el formulario (D-36) empieza vacío y sin "para llevar" elegido: no hay una opción marcada de entrada
+02:03 +372: test/venta_test.dart: el formulario (D-36) la misma pizza agregada dos veces se junta en una línea, en cualquier orden de mitades
+02:03 +373: test/venta_test.dart: el formulario (D-36) 20 pizzas distintas en tres líneas: 8 Peperoni, 6 Hawaiana y 6 mitad y mitad
+02:03 +374: test/venta_test.dart: el formulario (D-36) − y + cambian la cantidad de una línea, y en cero la línea sale
+02:03 +375: test/venta_test.dart: el formulario (D-36) corregir una pizza la reemplaza en su lugar, y si quedó igual a otra, se juntan
+02:03 +376: test/venta_test.dart: el formulario (D-36) quitar una pizza
+02:03 +377: test/venta_test.dart: el formulario (D-36) una línea admite hasta 999 unidades, como la base
+02:03 +378: test/venta_test.dart: el formulario (D-36) las bebidas se suman con + y −, y en cero salen
+02:03 +379: test/venta_test.dart: el formulario (D-36) una bebida agotada no se suma, pero la que ya estaba se puede bajar
+02:03 +380: test/venta_test.dart: el formulario (D-36) el nombre admite hasta 120 caracteres y la observación hasta 240, como la base
+02:03 +381: test/venta_test.dart: el formulario (D-36) limpiar deja el formulario en blanco, sin "para llevar" elegido
+02:03 +382: test/venta_test.dart: el formulario (D-36) avisa a quien escucha en cada cambio
+02:03 +383: test/venta_test.dart: lo que falta para confirmar (las mismas reglas que el servidor) vacío: el nombre, para llevar o no, y una pizza, en el orden del formulario
+02:03 +384: test/venta_test.dart: lo que falta para confirmar (las mismas reglas que el servidor) completo: nada
+02:03 +385: test/venta_test.dart: lo que falta para confirmar (las mismas reglas que el servidor) un nombre de puros espacios no cuenta
+02:03 +386: test/venta_test.dart: lo que falta para confirmar (las mismas reglas que el servidor) el celular es opcional, pero si se escribe tiene que ser boliviano
+02:03 +387: test/venta_test.dart: lo que falta para confirmar (las mismas reglas que el servidor) solo bebidas no es un pedido: se venden con "Vender bebidas" (D-38)
+02:03 +388: test/venta_test.dart: el pedido que se envía (POST /api/v1/pedidos) las pizzas con su segunda mitad y sus extras, las bebidas y el total en bolivianos
+02:03 +389: test/venta_test.dart: el pedido que se envía (POST /api/v1/pedidos) sin celular ni observación viajan como nulos; el total conserva los centavos
+02:03 +390: test/venta_test.dart: la pizza del modal (ArmadoDePizza) empieza entera y sin sabor: falta elegirlo y no hay precio
+02:03 +391: test/venta_test.dart: la pizza del modal (ArmadoDePizza) entera: el sabor tocado es el sabor, y tocar otro lo cambia
+02:03 +392: test/venta_test.dart: la pizza del modal (ArmadoDePizza) mitad y mitad: el primero que se toca es la primera mitad y el segundo, la segunda
+02:03 +393: test/venta_test.dart: la pizza del modal (ArmadoDePizza) tocar una mitad elegida la quita; la segunda pasa a ser la primera
+02:03 +394: test/venta_test.dart: la pizza del modal (ArmadoDePizza) con las dos mitades elegidas, un tercer sabor reemplaza a la segunda
+02:03 +395: test/venta_test.dart: la pizza del modal (ArmadoDePizza) en mitad y mitad, una pizza solo entera no se elige; y al pasar a mitades se suelta (D-39)
+02:03 +396: test/venta_test.dart: la pizza del modal (ArmadoDePizza) pasar de mitad y mitad a entera se queda con el primer sabor
+02:03 +397: test/venta_test.dart: la pizza del modal (ArmadoDePizza) los extras se marcan y se desmarcan, y el precio es el de todas las que se agregan
+02:03 +398: test/venta_test.dart: la pizza del modal (ArmadoDePizza) una pizza o un extra agotados no se eligen
+02:03 +399: test/venta_test.dart: la pizza del modal (ArmadoDePizza) la cantidad va de 1 a 50: solo ataja un error de tipeo
+02:03 +400: test/venta_test.dart: la pizza del modal (ArmadoDePizza) para corregir, empieza con la pizza de la línea y su cantidad
+02:03 +401: test/venta_test.dart: la venta directa de bebidas (D-38) sin cliente, sin "para llevar" y sin observación
+02:03 +402: test/venta_test.dart: la venta directa de bebidas (D-38) vacía no se puede cobrar
+02:03 +403: test/venta_test.dart: la venta directa de bebidas (D-38) solo bebidas: ni pizzas ni agotadas
+02:03 +404: test/venta_test.dart: la carta separa pizzas, extras y bebidas; las pizzas y los extras, en orden alfabético sin mirar tildes
+02:03 +405: test/venta_test.dart: la carta las bebidas, como se piden: por tipo y, dentro, de la más chica a la más grande (D-74)
+02:03 +406: test/venta_test.dart: la carta una categoría desconocida se rechaza al leer la carta
+02:03 +407: test/venta_test.dart: la carta la imagen solo se busca con un nombre simple, junto a la app
+02:03 +408: All tests passed!

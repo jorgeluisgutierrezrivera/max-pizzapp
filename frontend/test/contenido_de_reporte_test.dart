@@ -23,7 +23,7 @@ void main() {
       c.secciones.firstWhere((s) => s.titulo == seccion).cuerpos;
   List<String> etiquetas(Cuerpo barras) => [for (final b in (barras as Barras).barras) b.etiqueta];
 
-  test('cada reporte lleva el nombre que le dio el tribunal, y el periodo es el primer filtro', () {
+  test('cada reporte lleva su nombre, y el periodo es el primer filtro', () {
     final todos = [pedidos(), productos(), cancelaciones(), importes(), tiempos()];
     expect([for (final c in todos) c.reporte.titulo], [
       'Pedidos por periodo, modalidad y estado',

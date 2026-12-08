@@ -54,8 +54,8 @@ de alcance** y pasa a trabajo futuro: sería un tercer rol diferenciado, por enc
 que admite el módulo. Lo único que de verdad hacía falta de ese rol, que un producto agotado
 deje de ofrecerse, lo resuelven los dos roles existentes con RF-13 (tarjeta 08).
 
-**Administración no es ese rol (D-82).** A pedido del tribunal (diciembre de 2026) se agregó un
-perfil **de solo consulta** para la dueña: reportes e historial, tarjeta 17. No opera: toda ruta
+**Administración no es ese rol (D-82).** En diciembre de 2026 se agregó un perfil **de solo
+consulta** para la dueña: reportes e historial, tarjeta 17. No opera: toda ruta
 de la operación exige un rol operativo (`ROLES_OPERATIVOS`) y a Administración le responde 403.
 Las cuentas, la carta y los precios siguen a cargo del soporte técnico (consola de Keycloak y el
 archivo versionado de la carta).

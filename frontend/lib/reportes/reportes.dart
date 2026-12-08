@@ -35,9 +35,8 @@ enum CategoriaDeReporte {
   final String etiqueta;
 }
 
-/// Los cinco reportes. El título es el nombre con que el tribunal pidió cada uno (los cuatro
-/// primeros) o el de su recomendación (el quinto): la pantalla y el PDF lo usan igual, para que
-/// cada reporte se reconozca sin traducir.
+/// Los cinco reportes. El título es el nombre con que se definió cada uno: la pantalla y el PDF
+/// lo usan igual, para que cada reporte se reconozca sin traducir.
 enum Reporte {
   pedidos('Pedidos por periodo, modalidad y estado'),
   productos('Productos más y menos solicitados'),

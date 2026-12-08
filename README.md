@@ -59,8 +59,8 @@ recepción muestra *"No quedan pizzas: las repone cocina"* y deja de ofrecer *Ag
 las bebidas se siguen vendiendo. *Reponer todas* las vuelve a ofrecer. El sistema no cuenta
 existencias: eso es control de inventario, fuera de alcance.
 
-El sistema tiene **dos roles que operan**, Recepción y Cocina, y desde la revisión del
-tribunal un perfil **de solo consulta**, **Administración** (D-82, tarjeta 17): la dueña ve
+El sistema tiene **dos roles que operan**, Recepción y Cocina, y un perfil **de solo
+consulta**, **Administración** (D-82, tarjeta 17): la dueña ve
 cinco reportes con filtros, gráficos, totales y PDF, y el historial de pedidos; no registra, no
 cambia estados, no agota productos y no recibe la operación en vivo (la API le responde 403).
 Recepción también consulta el historial, desde *Pedidos*. Las cuentas, la carta y los precios no

@@ -71,7 +71,7 @@ void main() {
     expect(find.text('4 pedidos'), findsOneWidget);
   });
 
-  testWidgets('cada pestaña lleva como título el nombre que el tribunal le dio al reporte', (t) async {
+  testWidgets('cada pestaña lleva como título el nombre de su reporte', (t) async {
     tamano(t, 1366, 768);
     final fuente = FuenteFalsa();
     await t.pumpWidget(app(fuente));

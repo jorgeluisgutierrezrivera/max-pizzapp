@@ -11,8 +11,8 @@ import 'periodo.dart';
 
 // El PDF de un reporte (D-85): se arma en el navegador con el paquete `pdf`, a partir de la
 // misma descripción que dibuja la pantalla (contenido_de_reporte.dart), y se descarga. Lleva
-// lo que pidió el tribunal: logotipo, título, filtros, gráficos, tablas, totales, quién lo
-// generó y la fecha y hora de impresión; además, el número de página.
+// logotipo, título, filtros, gráficos, tablas, totales, quién lo generó y la fecha y hora de
+// impresión; además, el número de página.
 
 /// Arma el PDF de un reporte. La pantalla lo recibe hecho, así las pruebas de la pantalla
 /// no dependen de la letra ni del logo.
