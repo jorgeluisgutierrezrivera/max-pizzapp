@@ -244,8 +244,8 @@ max-pizzapp/
                   contrato de la API (docs/api/openapi.yaml) y los documentos
                   entregados, en .pdf y .docx: el perfil del proyecto
                   (Gutierrez_E1_Completo_v2), los avances del E2 y el E3
-                  (Gutierrez_Jorge_E2, Gutierrez_Jorge_E3) y el documento final
-                  (Gutierrez_Jorge_E4)
+                  (Gutierrez_Jorge_E2, Gutierrez_Jorge_E3), el documento del E4
+                  (Gutierrez_Jorge_E4) y el documento final (Gutierrez_Jorge_Final)
 ```
 
 ## Dirección pública
