@@ -5,8 +5,9 @@
 
 - **Tarjeta:** 18 — El comprobante del pedido (RF-12)
 - **Incremento:** revisión del tribunal (diciembre)
-- **Estado:** Aprobado — 2026-12-02. **Sujeta al corte de la tarjeta 17**: si la 17 no está en
-  producción al terminar el viernes 4-dic, esta se justifica en el documento en vez de construirse
+- **Estado:** Postergada — 2026-12-07 (D-91). Aprobada el 2-dic, sujeta al corte de la tarjeta
+  17. La 17 cerró dentro del corte (lunes 7), pero el autor decidió dar esos días al documento y
+  a la 19. No se construyó: RF-12 queda como trabajo futuro y este plan, listo para retomarla
 - **Entrada al tablero:** 2026-12-02. El tribunal pidió *completar o justificar RF-12*
 - **Autor:** Jorge Luis Gutierrez Rivera — UAJMS
 

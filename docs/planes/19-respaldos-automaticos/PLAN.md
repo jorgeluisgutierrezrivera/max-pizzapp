@@ -5,8 +5,8 @@
 
 - **Tarjeta:** 19 — Respaldos automáticos y restauración completa
 - **Incremento:** revisión del tribunal (diciembre)
-- **Estado:** En curso — fases A y C hechas (7-dic); B instalada en el servidor, espera sus dos
-  corridas automáticas (mar 8 y mié 9). Versión liviana (D-91)
+- **Estado:** Hecho — 2026-12-09. Fases A y C el 7-dic; B instalada en el servidor el 7 y
+  cerrada con sus dos corridas automáticas (8 y 9-dic). Versión liviana (D-91)
 - **Entrada al tablero:** 2026-12-02. El tribunal pidió *automatizar respaldos de negocio y
   Keycloak* y *completar la prueba de restauración con inicio de sesión y creación de pedidos*
 - **Autor:** Jorge Luis Gutierrez Rivera — UAJMS
@@ -63,7 +63,7 @@ respondiendo), pero **no probó el inicio de sesión ni la creación de un pedid
 | Fase | Qué | Criterio de cierre | Estado |
 |---|---|---|---|
 | A | Scripts (`respaldar.sh`, copia, ensayo) probados en local | Un respaldo y una restauración completa en local, con pedido creado | ✅ 7-dic |
-| B | Servidor: el autor instala la tarea programada | Dos corridas automáticas en el registro, archivos verificados | ⏳ |
+| B | Servidor: el autor instala la tarea programada | Dos corridas automáticas en el registro, archivos verificados | ✅ 9-dic |
 | C | Ensayo con el respaldo real de producción en la laptop | Inicio de sesión + pedido creado + tiempo medido; todo borrado al final | ✅ 7-dic |
 
 ## 5. Commits previstos
@@ -81,6 +81,7 @@ y C) · `19-E` (cierre).
 | 2026-12-07 | D-91: la 19 va en **versión liviana**, primero el documento | La copia fuera del servidor es `traer-respaldos.sh`, que se corre a mano al menos una vez por semana, **sin** programarla en el Programador de tareas de Windows; el límite se declara |
 | 2026-12-07 | La verificación, al construirla | El plan decía `pg_restore --list`; se cambió a **leer el archivo entero** (`pg_restore -f /dev/null`), porque `--list` solo lee el índice y dio por bueno un respaldo cortado a la mitad (CP-51) |
 | 2026-12-07 | El ensayo, al construirlo | Levanta base, Keycloak y API, **sin la web**: la web no sale de los respaldos (la publica `publicar-web.sh` desde el repositorio) y el inicio de sesión pasa por la página de Keycloak, la misma que ve el navegador. Compose propio (`docker-compose.ensayo.yml`) sin `container_name`, para no chocar con una instalación local |
+| 2026-12-09 | Cierre | Las dos corridas automáticas, en el registro del servidor (CP-54). Tarjeta cerrada |
 
 ## 7. Evidencia
 
@@ -110,8 +111,13 @@ y C) · `19-E` (cierre).
   rotación; primera corrida a mano: `OK maxpizzapp-2026-12-07-2047.dump=76K
   keycloak-2026-12-07-2047.dump=252K borrados=0 conservados=2`. Tarea instalada en
   `/etc/cron.d/maxpizzapp-respaldos`; zona horaria `Etc/UTC`; cron `active`. Producción en ese
-  momento: 628 pedidos y 1803 cambios de estado. Falta: las dos corridas automáticas (mar 8 y
-  mié 9, 08:00 UTC).
+  momento: 628 pedidos y 1803 cambios de estado.
+- **Las dos corridas automáticas** (el autor, en el servidor, mié 9-dic): `respaldos.log` tiene
+  `OK maxpizzapp-2026-12-08-0800.dump=76K keycloak-2026-12-08-0800.dump=252K borrados=0
+  conservados=4` y `OK maxpizzapp-2026-12-09-0800.dump=76K keycloak-2026-12-09-0800.dump=252K
+  borrados=0 conservados=6`, a las 08:00:04 UTC (04:00 de Bolivia). En `/opt/respaldos`, los
+  seis `.dump` (las corridas del 7, el 8 y el 9), con permisos `-rw-------` de root. Nada se
+  borró: la rotación empieza a actuar a los 14 días. Los cuatro contenedores, sanos.
 
 ### Fase C — el ensayo con el respaldo de producción, 7-dic
 
